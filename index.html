@@ -186,7 +186,7 @@ const KEY='splitbill-v1';
 const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
-const TIPS=[0,10,12,15,20];const ROUNDS=[0,5,10,50];
+const TIPS=[0,10,12,15,20];const ROUNDS=[0,1,5,10,50];
 
 function sample(){
  const p=['Ирина','Олег','Марина','Дмитрий'].map(n=>({id:uid(),name:n,paid:false}));
@@ -256,7 +256,7 @@ function renderItems(){
 function renderSet(){
  $('tips').innerHTML=TIPS.map(v=>`<button class="chip" data-tip="${v}" aria-pressed="${S.tip===v}">${v}%</button>`).join('')+`<button class="chip" data-tip="in" aria-pressed="${S.tip==='in'}">уже в чеке</button>`;
  $('tipInBox').hidden=S.tip!=='in';$('tipIn').value=S.tipIn;
- $('rounds').innerHTML=ROUNDS.map(v=>`<button class="chip" data-round="${v}" aria-pressed="${S.round===v}">${v?'R '+v:'без округления'}</button>`).join('');
+ $('rounds').innerHTML=ROUNDS.map(v=>`<button class="chip" data-round="${v}" aria-pressed="${S.round===v}">${v===1?'до целого':v?'R '+v:'без округления'}</button>`).join('');
  $('receipt').value=S.receipt;$('rate').value=S.rate;$('place').value=S.place;
 }
 function renderRes(){
