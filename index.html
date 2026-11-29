@@ -73,7 +73,9 @@ form.row input{flex:1}form.row button{flex:none}
 .p .nm{font-weight:700;font-size:17px;overflow-wrap:anywhere}
 .p .det{grid-column:2;color:var(--mute);font-size:13px;line-height:1.4}
 .p .det.wide{grid-column:2/4}
-.p .li{display:block;padding-left:12px;position:relative}
+.p .li{display:flex;justify-content:space-between;gap:10px;padding-left:12px;position:relative}
+.p .li b{font:500 13px/1.4 'JetBrains Mono',monospace;white-space:nowrap}
+.p .li.x{font-style:normal;opacity:.8}.p .li.x::before{display:none}
 .p .li::before{content:"";position:absolute;left:0;top:.62em;width:4px;height:4px;border-radius:50%;background:currentColor}
 .p .sum{font:700 17px/1.2 'JetBrains Mono',monospace;text-align:right;white-space:nowrap}
 .p .usd{grid-column:3;align-self:start;font-size:13px;color:var(--mute);font-weight:500;text-align:right;white-space:nowrap}
@@ -211,7 +213,7 @@ const used=it=>Object.entries(it.cnt||{}).reduce((s,[id,n])=>s+(S.people.some(p=
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 
-const R=n=>'R '+n.toLocaleString('ru-RU',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const R=n=>{n=Math.round(n*100)/100+0;return 'R '+n.toLocaleString('ru-RU',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})};
 const D=n=>'$'+n.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
 
 function calc(){
@@ -221,16 +223,16 @@ function calc(){
   const q=Q(it),pr=num(it.price),cost=pr*q,nm=it.name||'без названия';itemsSum+=cost;
   if(isUnit(it)){
    let u=0;
-   for(const [id,n] of Object.entries(it.cnt)){if(!per[id]||!n)continue;u+=n;per[id].sub+=n*pr;per[id].lines.push(nm+(n>1?' ×'+n:''))}
+   for(const [id,n] of Object.entries(it.cnt)){if(!per[id]||!n)continue;u+=n;per[id].sub+=n*pr;per[id].lines.push({t:nm+(n>1?' ×'+n:''),a:n*pr})}
    if(u<q){un+=(q-u)*pr;unNames.push(`${nm} (${q-u} шт.)`)}
    if(u>q)over.push(nm);
    return}
   const who=it.who.filter(id=>per[id]);
   if(!who.length){un+=cost;if(it.name||cost)unNames.push(nm);return}
-  who.forEach(id=>{per[id].sub+=cost/who.length;per[id].lines.push(nm+(q>1?' ×'+q:'')+(who.length>1?` (1/${who.length})`:''))});
+  who.forEach(id=>{per[id].sub+=cost/who.length;per[id].lines.push({t:nm+(q>1?' ×'+q:'')+(who.length>1?` (1/${who.length})`:''),a:cost/who.length})});
  });
  const incl=S.tip==='in',tipAmt=incl?num(S.tipIn):itemsSum*S.tip/100;let total=0;
- S.people.forEach(p=>{const o=per[p.id];o.raw=o.sub+(itemsSum?tipAmt*o.sub/itemsSum:0);o.pay=S.round?Math.ceil(o.raw/S.round-1e-9)*S.round:Math.round(o.raw*100)/100;total+=o.pay});
+ S.people.forEach(p=>{const o=per[p.id];o.raw=o.sub+(itemsSum?tipAmt*o.sub/itemsSum:0);o.pay=Math.max(0,S.round?Math.ceil(o.raw/S.round-1e-9)*S.round:Math.round(o.raw*100)/100);total+=o.pay});
  return {per,itemsSum,un,unNames,over,incl,tipAmt,billTotal:itemsSum+tipAmt,total};
 }
 
@@ -266,7 +268,7 @@ function renderRes(){
  $('list').innerHTML=S.people.map(p=>{const o=c.per[p.id];return `<div class="p">
   <button class="box" data-paid="${esc(p.id)}" aria-pressed="${p.paid}" aria-label="${esc(p.name)} отдал(а)">${p.paid?'✓':''}</button>
   <span class="nm">${esc(p.name)}</span><span class="sum">${R(o.pay)}</span>
-  <span class="det${rate?'':' wide'}">${o.lines.length?o.lines.map(l=>`<span class="li">${esc(l)}</span>`).join(''):'ничего не отмечено'}</span>${rate?`<span class="usd">${D(o.pay/rate)}</span>`:''}
+  <span class="det${rate?'':' wide'}">${o.lines.length?o.lines.map(l=>`<span class="li"><span>${esc(l.t)}</span><b>${R(l.a)}</b></span>`).join('')+(o.raw-o.sub>0.004?`<span class="li x"><span>чаевые</span><b>${R(o.raw-o.sub)}</b></span>`:'')+(o.pay-o.raw>0.004?`<span class="li x"><span>округление</span><b>+${R(o.pay-o.raw)}</b></span>`:''):'ничего не отмечено'}</span>${rate?`<span class="usd">${D(o.pay/rate)}</span>`:''}
   ${p.paid?`<div class="give"><label>отдал R <input class="gv" data-give="${esc(p.id)}" inputmode="decimal" value="${esc(p.given??'')}" aria-label="Сколько отдал ${esc(p.name)}"></label><span class="bal" data-bal="${esc(p.id)}"></span></div>`:''}</div>`}).join('');
  renderSum(c);
 }
@@ -330,23 +332,35 @@ $('newGroup').addEventListener('click',()=>{S={sample:false,place:'',tipIn:'',ti
 $('copy').addEventListener('click',async e=>{
  const c=calc(),rate=num(S.rate);
  const lines=[`${S.place||'Обед'}, ${new Date().toLocaleDateString('ru-RU')}`,''];
- S.people.forEach(p=>{const o=c.per[p.id];const d=p.paid?diffOf(p,c):0;lines.push(`${p.name} — ${R(o.pay)}${rate?` (${D(o.pay/rate)})`:''}${p.paid?' ✓':''}${d>0.009?`, отдал ${R(givenOf(p,c))}, сдача ${R(d)}`:d<-0.009?`, отдал ${R(givenOf(p,c))}, не хватает ${R(-d)}`:''}`)});
- lines.push('',`Итого ${R(c.billTotal)}, чаевые ${c.incl?'из чека':S.tip+'%'} включены`);
+ S.people.forEach(p=>{const o=c.per[p.id];const d=p.paid?diffOf(p,c):0;lines.push(`${p.name} — ${R(o.pay)}${rate?` (${D(o.pay/rate)})`:''}${p.paid?' ✓':''}${d>0.009?`, отдал ${R(givenOf(p,c))}, сдача ${R(d)}`:d<-0.009?`, отдал ${R(givenOf(p,c))}, не хватает ${R(-d)}`:''}`);o.lines.forEach(l=>lines.push(`   • ${l.t} — ${R(l.a)}`));if(o.raw-o.sub>0.004)lines.push(`   • чаевые — ${R(o.raw-o.sub)}`);lines.push('')});
+ lines.push(`Итого ${R(c.billTotal)}, чаевые ${c.incl?'из чека':S.tip+'%'} включены`);
  const btn=e.currentTarget,old=btn.textContent;
  try{await navigator.clipboard.writeText(lines.join('\n'));btn.textContent='Скопировано'}catch(err){btn.textContent='Не вышло, выделите текст вручную'}
  setTimeout(()=>btn.textContent=old,1800)});
 all();
 
-// ---- сканирование чека через свой Cloudflare Worker ----
+// ---- сканирование чека через свой сервер (Railway) ----
 const WORKER_URL='https://split-scanner-production.up.railway.app'; // адрес сервера сканирования
 const msg=t=>$('scanMsg').textContent=t;
 if(WORKER_URL)$('scanBox').hidden=false;
 
-function shrinkB64(file){return new Promise((res,rej)=>{
+// Готовим фото: длинный чек режем на части с перекрытием, чтобы мелкий текст не терял чёткость
+function prepImages(file){return new Promise((res,rej)=>{
  const img=new Image(),url=URL.createObjectURL(file);
- img.onload=()=>{const k=Math.min(1,1800/Math.max(img.width,img.height));const c=document.createElement('canvas');
-  c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.85).split(',')[1])};
+ img.onload=()=>{
+  URL.revokeObjectURL(url);
+  const W=Math.min(1000,img.width),k=W/img.width,H=Math.round(img.height*k);
+  const PART=1400,OVER=160;
+  const n=H<=PART*1.15?1:Math.min(6,Math.ceil((H-OVER)/(PART-OVER)));
+  const step=n===1?H:Math.ceil((H-OVER)/n)+OVER;
+  const out=[];
+  for(let i=0;i<n;i++){
+   const y=n===1?0:Math.min(i*(step-OVER),H-step),h=n===1?H:step;
+   const c=document.createElement('canvas');c.width=W;c.height=h;
+   c.getContext('2d').drawImage(img,0,y/k,img.width,h/k,0,0,W,h);
+   out.push(c.toDataURL('image/jpeg',.85).split(',')[1]);
+  }
+  res(out)};
  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('img'))};img.src=url})}
 
 function applyScan(r){
@@ -366,10 +380,11 @@ function applyScan(r){
 $('scanFile').addEventListener('change',async e=>{
  const f=e.target.files?.[0];e.target.value='';if(!f)return;
  if(!navigator.onLine){msg('Нет интернета. Добавьте позиции вручную: сканирование заработает, когда появится связь.');return}
- const btn=$('scanBtn');btn.classList.add('busy');msg('Читаю чек, это займёт 10–20 секунд…');
+ const btn=$('scanBtn');btn.classList.add('busy');msg('Готовлю фото…');
  try{
-  const image=await shrinkB64(f);
-  const res=await fetch(WORKER_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image})});
+  const images=await prepImages(f);
+  msg(images.length>1?`Длинный чек: читаю ${images.length} части вместе, это займёт 20–60 секунд…`:'Читаю чек, это займёт 10–30 секунд…');
+  const res=await fetch(WORKER_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({images})});
    const r=await res.json().catch(()=>null);
   if(!res.ok||!r||r.error){msg('Не получилось распознать чек'+(r&&r.error?` (${r.error})`:'')+'. Попробуйте ещё раз или добавьте позиции вручную.');return}
   applyScan(r);
