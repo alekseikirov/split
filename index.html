@@ -45,7 +45,10 @@ button{font:inherit;font-size:15px;min-height:44px;border-radius:12px;border:0;p
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:40px;border-radius:999px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;background:var(--chip)}
 .chip[aria-pressed=true]{background:var(--acc);color:#fff}
-.chip .x{opacity:.6;font-size:18px;line-height:1}
+.chip .x{opacity:.6;font-size:16px;line-height:1}
+#people.chips{gap:6px}
+#people .chip{min-height:30px;font-size:13px;padding:0 4px 0 10px;gap:2px}
+#people .chip .x{min-width:22px;min-height:26px!important;font-size:15px;display:inline-flex;align-items:center;justify-content:center;padding:0 0 2px!important}
 .items{display:grid;gap:12px;margin-bottom:14px}
 .item{border:1.5px solid var(--line);border-radius:14px;padding:12px}
 .item.un{border-color:var(--acc);background:var(--acc2)}
@@ -60,7 +63,8 @@ button{font:inherit;font-size:15px;min-height:44px;border-radius:12px;border:0;p
  .add{grid-template-columns:minmax(0,1fr) 104px}.add .pri{grid-column:1/-1}}
 form.row input{flex:1}form.row button{flex:none}
 .two{align-items:end}
-.who .chip{min-height:36px;font-size:14px;padding:0 12px}
+.who.chips{gap:4px}
+.who .chip{min-height:28px;font-size:13px;padding:0 8px}
 .set{display:grid;gap:14px}
 .set label{font-weight:500;display:block;margin-bottom:6px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -239,12 +243,18 @@ function calc(){
 function renderPeople(){
  $('people').innerHTML=S.people.length?S.people.map(p=>`<span class="chip">${esc(p.name)}<button class="x" data-rm="${esc(p.id)}" aria-label="Убрать ${esc(p.name)}" style="min-height:0;padding:0;background:none">×</button></span>`).join(''):'<span class="hint">Добавьте участников</span>';
 }
+// В чипах под позициями — только имя; если имена совпадают, добавляем первую букву фамилии
+function shortName(p){
+ const w=String(p.name).trim().split(/\s+/),first=w[0]||p.name;
+ const same=S.people.filter(x=>x.id!==p.id&&String(x.name).trim().split(/\s+/)[0]===first);
+ return same.length&&w[1]?`${first} ${w[1][0]}.`:first;
+}
 function renderItems(){
  $('items').innerHTML=S.items.map(it=>{
   const valid=it.who.filter(id=>S.people.some(p=>p.id===id)),unit=isUnit(it),q=Q(it),u=unit?used(it):0;
   const chips=unit
-   ?S.people.map(p=>{const n=it.cnt[p.id]||0;return `<button class="chip" data-tog="${esc(p.id)}" aria-pressed="${n>0}">${esc(p.name)}${n?' ×'+n:''}</button>`}).join('')
-   :S.people.map(p=>`<button class="chip" data-tog="${esc(p.id)}" aria-pressed="${valid.includes(p.id)}">${esc(p.name)}</button>`).join('')+(S.people.length>1?`<button class="chip" data-all aria-pressed="false">все</button>`:'');
+   ?S.people.map(p=>{const n=it.cnt[p.id]||0;return `<button class="chip" data-tog="${esc(p.id)}" aria-pressed="${n>0}" title="${esc(p.name)}">${esc(shortName(p))}${n?' ×'+n:''}</button>`}).join('')
+   :S.people.map(p=>`<button class="chip" data-tog="${esc(p.id)}" aria-pressed="${valid.includes(p.id)}" title="${esc(p.name)}">${esc(shortName(p))}</button>`).join('')+(S.people.length>1?`<button class="chip" data-all aria-pressed="false">все</button>`:'');
   const meta=q>1?`<div class="meta"><span>${unit?`Поштучно: отмечено ${u} из ${q}. Нажимайте на имя столько раз, сколько штук взял человек.`:`Общая позиция: ${q} шт. делятся поровну между отмеченными.`}</span><button class="link" data-mode>${unit?'делить поровну':'поштучно'}</button></div>`:'';
   const bad=unit?u!==q:!valid.length;
   return `<div class="item${bad?' un':''}" data-id="${esc(it.id)}">
