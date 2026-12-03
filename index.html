@@ -25,6 +25,8 @@
 --acc:#ff5f45;--acc2:light-dark(#ffe1db,#4a2620);--ok:light-dark(#1f7a4d,#6fd3a0);--chip:light-dark(#f4edf0,#3a2630)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+button,label,.chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
 header{background:var(--band);color:#fff;padding:max(22px,calc(env(safe-area-inset-top) + 12px)) max(5vw,16px,env(safe-area-inset-right)) 64px max(5vw,16px,env(safe-area-inset-left))}
 body{padding-bottom:env(safe-area-inset-bottom)}
