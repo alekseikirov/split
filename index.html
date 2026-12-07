@@ -645,7 +645,7 @@ if(!token){msg('Войдите в аккаунт, чтобы сканирова�
  try{
   const images=await prepImages(f);
   msg(images.length>1?`Длинный чек: читаю ${images.length} части вместе, это займёт 20–60 секунд…`:'Читаю чек, это займёт 10–30 секунд…');
-  const sent=S.people.map((p,i)=>({i,id:p.id,name:p.name,order:String(S.notes[p.id]||'').trim().slice(0,300)})).filter(x=>x.order);
+  const sent=S.people.map((p,i)=>({i,id:p.id,name:p.name,order:String(S.notes[p.id]||'').trim().slice(0,1000)})).filter(x=>x.order);
   const {status,j:r}=await api('/scan',{method:'POST',body:JSON.stringify({images,people:sent.map(({i,name,order})=>({i,name,order}))})});
   const res={ok:status===200,status};
    if(res.status===429&&r.limit){$('scanMsg').innerHTML='Дневной лимит исчерпан — если хочешь увеличить лимит, напиши в телеграм <a href="https://t.me/alex_capetown">@alex_capetown</a>';return}
