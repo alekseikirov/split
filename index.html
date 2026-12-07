@@ -291,7 +291,7 @@ form.row input{flex:1}form.row button{flex:none}
    </div>
    <div>
     <div class="two" id="sumRow">
-     <div id="tipInBox" hidden><label for="tipIn">Сколько чаевых в чеке, R</label><input id="tipIn" class="pr" inputmode="decimal" placeholder="например 154"></div>
+     <div id="tipInBox" hidden><label for="tipIn">Чаевых в чеке, R</label><input id="tipIn" class="pr" inputmode="decimal" placeholder="например 154"></div>
      <div><label for="receipt">Итог по чеку, R</label><input id="receipt" class="pr" inputmode="decimal" placeholder="для сверки"></div>
     </div>
     <p class="hint" id="tipInHint" hidden>Чаевые из чека делятся пропорционально тому, кто на сколько заказал.</p>
@@ -452,7 +452,7 @@ function renderItems(){
   <input class="qty" data-f="qty" inputmode="numeric" value="${esc(it.qty)}" aria-label="Количество">
   <input class="pr" data-f="price" inputmode="decimal" value="${esc(it.price)}" aria-label="Цена за штуку, R">
   <button class="del" data-del aria-label="Удалить позицию">×</button></div>
-  ${it.orig?`<div class="orig">в чеке: ${esc(it.orig)}</div>`:''}${it.check?'<div class="chk-note">Проверьте, кому отнести</div>':''}
+  ${it.orig?`<div class="orig">в чеке: ${esc(it.orig)}</div>`:''}
   <div class="chips who">${chips}</div>${meta}</div>`}).join('')||'<p class="hint" style="margin:0">Позиций пока нет</p>';
 }
 function renderSet(){
@@ -633,7 +633,7 @@ function applyScan(r,sent=[]){
   S.items.push(it);
  });
  if(num(r.total))S.receipt=String(num(r.total));
- const notes=[sent.length?`Добавлено позиций: ${its.length}, по людям разложено ${placed}.${toCheck?` Проверьте ${toCheck}, помеченные жёлтым.`:''}`:`Добавлено позиций: ${its.length}. Проверьте цены и отметьте, кто что ел.`];
+ const notes=[sent.length?`Добавлено позиций: ${its.length}, по людям разложено ${placed}.${toCheck?` Проверьте выделенные цветом: ${toCheck}.`:''}`:`Добавлено позиций: ${its.length}. Проверьте цены и отметьте, кто что ел.`];
  if(num(r.service)>0){S.tip='in';S.tipIn=String(num(r.service));notes.push(`В чеке уже есть чаевые ${R(num(r.service))}: включил режим «уже в чеке», сверху ничего не добавится.`)}
 if(!sent.length&&its.some(i=>num(i.qty)>1))notes.push('Если одинаковую позицию брали разные люди, нажимайте на имя столько раз, сколько штук взял каждый.');
  if(r.unreadable)notes.push('Часть строк читается плохо: сверьте с бумажным чеком.');
