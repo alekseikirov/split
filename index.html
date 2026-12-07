@@ -155,6 +155,10 @@ form.row input{flex:1}form.row button{flex:none}
 .who .chip{min-height:36px;font-size:14px;padding:0 12px 0 4px;gap:0}
 .who .chip .av.sm{width:28px;height:28px;font-size:11px;margin-right:7px}
 .who.chips{gap:6px}
+.p .nm{display:flex;align-items:center;gap:9px}
+.av.bill{width:30px;height:30px;font-size:11px}
+.p .det,.p .usd{padding-left:39px}.p .usd{padding-left:0}
+.p .give{padding-left:39px}
 .who .chip[data-all]{padding:0 14px}
 .orig{font-size:12px;color:var(--mute);margin:-6px 0 8px;overflow-wrap:anywhere}
 .sample{font-size:13px;color:var(--mute);margin-top:10px}
@@ -438,7 +442,7 @@ function renderRes(){
  $('rDate').textContent=new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+(c.incl?' · чаевые из чека':S.tip?` · чаевые ${S.tip}%`:'');
  $('list').innerHTML=S.people.map(p=>{const o=c.per[p.id];return `<div class="p">
   <button class="box" data-paid="${esc(p.id)}" aria-pressed="${p.paid}" aria-label="${esc(p.name)} отдал(а)">${p.paid?'✓':''}</button>
-  <span class="nm">${esc(p.name)}</span><span class="sum">${R(o.pay)}</span>
+  <span class="nm">${av(p,'bill')}<span>${esc(p.name)}</span></span><span class="sum">${R(o.pay)}</span>
   <span class="det${rate?'':' wide'}">${(S.notes[p.id]||'').trim()?`<span class="note">заказ: ${esc(S.notes[p.id].trim())}</span>`:''}${o.lines.length?o.lines.map(l=>`<span class="li"><span>${esc(l.t)}</span><b>${R(l.a)}</b></span>`).join('')+(o.raw-o.sub>0.004?`<span class="li x"><span>чаевые</span><b>${R(o.raw-o.sub)}</b></span>`:'')+(o.pay-o.raw>0.004?`<span class="li x"><span>округление</span><b>+${R(o.pay-o.raw)}</b></span>`:''):'ничего не отмечено'}</span>${rate?`<span class="usd">${D(o.pay/rate)}</span>`:''}
   ${p.paid?`<div class="give"><label>отдал R <input class="gv" data-give="${esc(p.id)}" inputmode="decimal" value="${esc(p.given??'')}" aria-label="Сколько отдал ${esc(p.name)}"></label><span class="bal" data-bal="${esc(p.id)}"></span></div>`:''}</div>`}).join('');
  renderSum(c);
