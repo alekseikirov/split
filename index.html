@@ -118,6 +118,38 @@ form.row input{flex:1}form.row button{flex:none}
 .chk-note{font-size:12px;font-weight:700;color:#b26a00;margin:-4px 0 8px}
 .item.chk{border-color:#e8a33d;background:light-dark(#fff6e6,#3a2c14)}
 .det .note{display:block;font-size:12px;opacity:.85;margin-bottom:3px;overflow-wrap:anywhere}
+.acct{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:14px;font-size:14px;color:#e9d3dd}
+.acct b{color:#fff}.acct button{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px;background:#ffffff1f;color:#fff}
+.acct .st{font-size:13px;opacity:.85}
+.cardhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}.cardhead h2{margin:0}
+.err{color:var(--acc);font-size:14px;margin:0;min-height:0}.err:empty{display:none}
+.adm-add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.adm-add .pri{grid-column:1/-1}.adm-add .link{justify-self:start}
+.adm-new{background:var(--acc2);border-radius:12px;padding:12px;margin:10px 0;font-size:14px;white-space:pre-line}
+.adm-new button{margin-top:8px}
+.au{border-top:1px dashed var(--line);padding:10px 0;display:grid;gap:6px}
+.au-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.au-top b{overflow-wrap:anywhere}.au-meta{font-size:13px;color:var(--mute)}
+.au-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.au-row input{width:84px;min-height:36px;padding:4px 8px;text-align:right}
+.au-row button{min-height:36px;padding:0 12px;font-size:14px}
+.au-row .danger{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+.dirbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;margin-top:6px}
+#dirBox{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+#dirQ{min-height:40px;padding:8px 10px;margin-bottom:10px}
+.dirsec{margin-bottom:10px}.dirlbl{font-size:12px;color:var(--mute);margin-bottom:6px}
+.dchip .x{margin-left:6px;opacity:.7}
+.av{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:light-dark(#e8d6de,#4a3040);color:light-dark(#5b3446,#f1dbe5)}
+.av.sm{width:22px;height:22px;font-size:10px;margin-right:6px}
+.avb{background:none!important;padding:0!important;min-height:0!important;border-radius:50%;display:inline-flex;cursor:pointer}
+#people .chip.pc{min-height:36px;padding:0 4px 0 4px;gap:7px;font-size:14px}
+#people .chip.pc .av{width:28px;height:28px}
+.phhint{width:100%;font-size:12px;margin-top:2px}
+.ord{grid-template-columns:32px minmax(0,8.5em) minmax(0,1fr)}
+.ord span{white-space:normal!important;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ord .av{width:30px;height:30px;font-size:11px!important;font-weight:700!important;display:inline-flex!important;line-height:1}
+.who .chip{padding:0 10px 0 3px;gap:0}
+.who .chip .av.sm{margin-right:5px}
 .orig{font-size:12px;color:var(--mute);margin:-6px 0 8px;overflow-wrap:anywhere}
 .sample{font-size:13px;color:var(--mute);margin-top:10px}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
@@ -131,17 +163,69 @@ form.row input{flex:1}form.row button{flex:none}
   <button class="ghost" id="newBill">Новый счёт</button>
   <button class="ghost" id="newGroup">Новая группа</button>
  </div>
+ <div class="acct" id="acct"></div>
 </header>
 
 <main>
  <div style="display:grid;gap:16px">
+  <section class="card" id="loginCard" hidden>
+   <div class="cardhead"><h2>Вход</h2><button class="link" data-close="loginCard">закрыть</button></div>
+   <form id="loginForm" class="set">
+    <div><label for="lgLogin">Логин</label><input id="lgLogin" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+    <div><label for="lgPass">Пароль</label><input id="lgPass" type="password" autocomplete="current-password"></div>
+    <button class="pri" type="submit">Войти</button>
+    <p class="err" id="lgErr"></p>
+    <p class="hint" style="margin:0">В аккаунте сохраняются гости, группы и счета, и работает сканирование чеков. Логин и пароль выдаёт Алекс: <a href="https://t.me/alex_capetown">@alex_capetown</a> в Telegram.</p>
+   </form>
+  </section>
+
+  <section class="card" id="pwCard" hidden>
+   <div class="cardhead"><h2>Сменить пароль</h2><button class="link" data-close="pwCard">закрыть</button></div>
+   <form id="pwForm" class="set">
+    <div><label for="pwOld">Текущий пароль</label><input id="pwOld" type="password" autocomplete="current-password"></div>
+    <div><label for="pwNew">Новый пароль</label><input id="pwNew" type="password" autocomplete="new-password" placeholder="минимум 6 символов"></div>
+    <button class="pri" type="submit">Сохранить</button>
+    <p class="err" id="pwErr"></p>
+   </form>
+  </section>
+
+  <section class="card" id="adminCard" hidden>
+   <div class="cardhead"><h2>Пользователи</h2><button class="link" data-close="adminCard">закрыть</button></div>
+   <form id="admAdd" class="adm-add">
+    <input id="admLogin" placeholder="логин" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Логин нового пользователя">
+    <input id="admPass" placeholder="пароль" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Пароль нового пользователя">
+    <button type="button" class="link" id="admGen">сгенерировать</button>
+    <button class="pri" type="submit">Создать</button>
+   </form>
+   <p class="err" id="admErr"></p>
+   <div class="adm-new" id="admNew" hidden></div>
+   <div id="admUsers"></div>
+   <p class="hint" id="admHint" style="margin:8px 0 0"></p>
+  </section>
+
   <section class="card">
    <h2>Кто за столом</h2>
    <div class="chips" id="people"></div>
    <form class="row" id="addP" style="margin-top:12px">
-    <input id="pName" placeholder="Имя" autocomplete="off" aria-label="Имя">
+    <input id="pName" placeholder="Имя" autocomplete="off" aria-label="Имя" list="guestList">
     <button class="pri" type="submit">Добавить</button>
    </form>
+   <datalist id="guestList"></datalist>
+   <input type="file" accept="image/*" id="phFile" hidden>
+   <div class="dirbar">
+    <button class="link" id="dirBtn" type="button"></button>
+    <button class="link" id="grpBtn" type="button">Сохранить как группу</button>
+   </div>
+   <form class="row" id="grpForm" hidden style="margin-top:8px">
+    <input id="grpName" placeholder="Название группы" autocomplete="off" aria-label="Название группы">
+    <button class="pri" type="submit">Сохранить</button>
+   </form>
+   <div id="dirBox" hidden>
+    <input id="dirQ" type="search" placeholder="Поиск по сохранённым" autocomplete="off" aria-label="Поиск по сохранённым гостям">
+    <div class="dirsec" id="dirGroupsWrap"><div class="dirlbl">Группы — нажмите, чтобы посадить всех за стол</div><div class="chips" id="dirGroups"></div></div>
+    <div class="dirsec"><div class="dirlbl">Гости — нажмите, чтобы добавить или убрать</div><div class="chips who" id="dirGuests"></div></div>
+    <button class="link" id="dirEdit" type="button">Изменить список</button>
+   </div>
   </section>
 
   <details class="card ordbox" id="ordBox" open>
@@ -228,12 +312,36 @@ function sample(){
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.people))S=sample();
+const DKEY='splitbill-dir';
+let DIR;try{DIR=JSON.parse(localStorage.getItem(DKEY))}catch(e){}
+if(!DIR||!Array.isArray(DIR.guests))DIR={guests:[],groups:[]};
+if(!Array.isArray(DIR.groups))DIR.groups=[];
+function normS(){
 S.tipIn=S.tipIn||'';S.notes=S.notes||{};
 S.items.forEach(it=>{it.who=it.who||[];it.cnt=it.cnt||{};if(!it.mode)it.mode=(Math.round(num(it.qty))>1&&it.who.length)?'share':'unit'});
+}
+normS();
 const Q=it=>Math.max(1,Math.round(num(it.qty))||1);
 const isUnit=it=>Q(it)>1&&it.mode!=='share';
 const used=it=>Object.entries(it.cnt||{}).reduce((s,[id,n])=>s+(S.people.some(p=>p.id===id)?n:0),0);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(DKEY,JSON.stringify(DIR))}catch(e){}};
+const save=()=>{saveLocal();syncDirty()};
+// ---- аккаунт и синхронизация ----
+const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsset=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const TKEY='splitbill-token',VKEY='splitbill-ver',DTKEY='splitbill-dirty';
+let token=ls(TKEY),ver=+ls(VKEY)||0,dirty=ls(DTKEY)==='1',ME=null,pushT=null,syncText='';
+function syncDirty(){if(!token)return;dirty=true;lsset(DTKEY,'1');clearTimeout(pushT);pushT=setTimeout(push,1200);setSync('Сохраняю…')}
+function setSync(t){syncText=t;const el=document.getElementById('syncSt');if(el)el.textContent=t}
+// Справочник гостей: каждый, кого сажаем за стол, попадает в справочник
+const guestByName=n=>{const k=String(n).trim().toLowerCase();return DIR.guests.find(g=>g.name.trim().toLowerCase()===k)};
+function addPerson(name){
+ name=String(name).trim();if(!name)return false;
+ let g=guestByName(name);if(!g){g={id:uid(),name};DIR.guests.push(g)}
+ if(S.people.some(p=>p.id===g.id))return false;
+ S.people.push({id:g.id,name:g.name,paid:false});return true;
+}
+if(!S.sample)S.people.forEach(p=>{if(!DIR.guests.some(g=>g.id===p.id)&&!guestByName(p.name))DIR.guests.push({id:p.id,name:p.name})});
 const $=id=>document.getElementById(id);
 
 const R=n=>{n=Math.round(n*100)/100+0;return 'R '+n.toLocaleString('ru-RU',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})};
@@ -259,8 +367,12 @@ function calc(){
  return {per,itemsSum,un,unNames,over,incl,tipAmt,billTotal:itemsSum+tipAmt,total};
 }
 
+// ---- фото гостей ----
+const photoOf=id=>{const ph=DIR.guests.find(g=>g.id===id)?.photo;return typeof ph==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(ph)?ph:''};
+const initials=n=>String(n).trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+const av=(p,cls='')=>{const ph=photoOf(p.id);return ph?`<img class="av ${cls}" src="${ph}" alt="">`:`<span class="av ini ${cls}">${esc(initials(p.name))}</span>`};
 function renderPeople(){
- $('people').innerHTML=S.people.length?S.people.map(p=>`<span class="chip">${esc(p.name)}<button class="x" data-rm="${esc(p.id)}" aria-label="Убрать ${esc(p.name)}" style="min-height:0;padding:0;background:none">×</button></span>`).join(''):'<span class="hint">Добавьте участников</span>';
+ $('people').innerHTML=S.people.length?S.people.map(p=>`<span class="chip pc"><button type="button" class="avb" data-ph="${esc(p.id)}" aria-label="Фото: ${esc(p.name)}">${av(p)}</button>${esc(p.name)}<button class="x" data-rm="${esc(p.id)}" aria-label="Убрать ${esc(p.name)}" style="min-height:0;padding:0;background:none">×</button></span>`).join('')+'<span class="hint phhint">Нажмите на кружок, чтобы добавить фото</span>':'<span class="hint">Добавьте участников</span>';
 }
 // В чипах под позициями — только имя; если имена совпадают, добавляем первую букву фамилии
 function shortName(p){
@@ -268,19 +380,36 @@ function shortName(p){
  const same=S.people.filter(x=>x.id!==p.id&&String(x.name).trim().split(/\s+/)[0]===first);
  return same.length&&w[1]?`${first} ${w[1][0]}.`:first;
 }
+let dirOpen=false,dirEditing=false;
+function renderDir(){
+ $('guestList').innerHTML=DIR.guests.filter(g=>!S.people.some(p=>p.id===g.id)).map(g=>`<option value="${esc(g.name)}">`).join('');
+ const n=DIR.guests.length;
+ $('dirBtn').hidden=!n&&!DIR.groups.length;
+ $('dirBtn').textContent=dirOpen?'Скрыть сохранённых':`Из сохранённых (${n})`;
+ $('grpBtn').hidden=S.people.length<2;
+ $('dirBox').hidden=!dirOpen;
+ if(!dirOpen)return;
+ const qv=$('dirQ').value.trim().toLowerCase();
+ const groups=DIR.groups.filter(g=>!qv||g.name.toLowerCase().includes(qv));
+ $('dirGroupsWrap').hidden=!DIR.groups.length;
+ $('dirGroups').innerHTML=groups.map(g=>`<button class="chip dchip" type="button" ${dirEditing?`data-grpdel="${esc(g.id)}"`:`data-grp="${esc(g.id)}"`}>${esc(g.name)} · ${g.ids.length}${dirEditing?'<span class="x">×</span>':''}</button>`).join('')||'<span class="hint">Ничего не найдено</span>';
+ const guests=[...DIR.guests].filter(g=>!qv||g.name.toLowerCase().includes(qv)).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+ $('dirGuests').innerHTML=guests.map(g=>{const on=S.people.some(p=>p.id===g.id);return `<button class="chip dchip" type="button" ${dirEditing?`data-gdel="${esc(g.id)}"`:`data-g="${esc(g.id)}" aria-pressed="${on}"`}>${av(g,'sm')}${esc(g.name)}${dirEditing?'<span class="x">×</span>':''}</button>`}).join('')||'<span class="hint">Ничего не найдено</span>';
+ $('dirEdit').textContent=dirEditing?'Готово':'Изменить список';
+}
 function renderOrders(){
  const n=S.people.filter(p=>(S.notes[p.id]||'').trim()).length;
  $('ordCount').textContent=S.people.length?`${n} из ${S.people.length}`:'';
  // не перерисовываем, пока человек печатает в одном из полей
  if(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.ord)return;
- $('orders').innerHTML=S.people.length?S.people.map(p=>`<label class="ord"><span title="${esc(p.name)}">${esc(p.name)}</span><input data-ord="${esc(p.id)}" value="${esc(S.notes[p.id]||'')}" placeholder="цезарь, кола" autocomplete="off" enterkeyhint="next" aria-label="Что заказал(а) ${esc(p.name)}"></label>`).join(''):'<p class="hint" style="margin:0">Сначала добавьте, кто за столом</p>';
+ $('orders').innerHTML=S.people.length?S.people.map(p=>`<div class="ord"><button type="button" class="avb" data-ph="${esc(p.id)}" aria-label="Фото: ${esc(p.name)}">${av(p)}</button><span title="${esc(p.name)}">${esc(p.name)}</span><input data-ord="${esc(p.id)}" value="${esc(S.notes[p.id]||'')}" placeholder="цезарь, кола" autocomplete="off" enterkeyhint="next" aria-label="Что заказал(а) ${esc(p.name)}"></div>`).join(''):'<p class="hint" style="margin:0">Сначала добавьте, кто за столом</p>';
 }
 function renderItems(){
  $('items').innerHTML=S.items.map(it=>{
   const valid=it.who.filter(id=>S.people.some(p=>p.id===id)),unit=isUnit(it),q=Q(it),u=unit?used(it):0;
   const chips=unit
-   ?S.people.map(p=>{const n=it.cnt[p.id]||0;return `<button class="chip" data-tog="${esc(p.id)}" aria-pressed="${n>0}" title="${esc(p.name)}">${esc(shortName(p))}${n?' ×'+n:''}</button>`}).join('')
-   :S.people.map(p=>`<button class="chip" data-tog="${esc(p.id)}" aria-pressed="${valid.includes(p.id)}" title="${esc(p.name)}">${esc(shortName(p))}</button>`).join('')+(S.people.length>1?`<button class="chip" data-all aria-pressed="false">все</button>`:'');
+   ?S.people.map(p=>{const n=it.cnt[p.id]||0;return `<button class="chip" data-tog="${esc(p.id)}" aria-pressed="${n>0}" title="${esc(p.name)}">${av(p,'sm')}${esc(shortName(p))}${n?' ×'+n:''}</button>`}).join('')
+   :S.people.map(p=>`<button class="chip" data-tog="${esc(p.id)}" aria-pressed="${valid.includes(p.id)}" title="${esc(p.name)}">${av(p,'sm')}${esc(shortName(p))}</button>`).join('')+(S.people.length>1?`<button class="chip" data-all aria-pressed="false">все</button>`:'');
   const meta=q>1?`<div class="meta"><span>${unit?`Поштучно: отмечено ${u} из ${q}. Нажимайте на имя столько раз, сколько штук взял человек.`:`Общая позиция: ${q} шт. делятся поровну между отмеченными.`}</span><button class="link" data-mode>${unit?'делить поровну':'поштучно'}</button></div>`:'';
   const bad=unit?u!==q:!valid.length;
   return `<div class="item${bad?' un':it.check?' chk':''}" data-id="${esc(it.id)}">
@@ -340,7 +469,8 @@ function renderSum(c){
  $('warn').innerHTML=w.map(esc).join('<br><br>');
  $('sampleNote').style.display=S.sample?'':'none';
 }
-const all=()=>{renderPeople();renderOrders();renderItems();renderSet();renderRes();save()};
+const renderAll=()=>{renderPeople();renderOrders();renderDir();renderItems();renderSet();renderRes()};
+const all=()=>{renderAll();save()};
 const upd=()=>{S.sample=false;renderRes();save()};
 
 $('orders').addEventListener('input',e=>{const id=e.target.dataset.ord;if(!id)return;S.notes[id]=e.target.value;S.sample=false;const n=S.people.filter(p=>(S.notes[p.id]||'').trim()).length;$('ordCount').textContent=`${n} из ${S.people.length}`;renderRes();save()});
@@ -348,7 +478,40 @@ $('orders').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset
 $('orders').addEventListener('focusout',()=>setTimeout(renderOrders,0));
 try{if(localStorage.getItem('splitbill-ordopen')==='0')$('ordBox').open=false}catch(e){}
 $('ordBox').addEventListener('toggle',()=>{try{localStorage.setItem('splitbill-ordopen',$('ordBox').open?'1':'0')}catch(e){}});
-$('addP').addEventListener('submit',e=>{e.preventDefault();const n=$('pName').value.trim();if(!n)return;S.people.push({id:uid(),name:n,paid:false});$('pName').value='';S.sample=false;all();$('pName').focus()});
+let phTarget=null;
+function setPhoto(id,file){return new Promise((res,rej)=>{
+ const img=new Image(),url=URL.createObjectURL(file);
+ img.onload=()=>{URL.revokeObjectURL(url);const S2=112,m=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=S2;
+  c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S2,S2);
+  const p=S.people.find(x=>x.id===id);let g=DIR.guests.find(x=>x.id===id);
+  if(!g){g={id,name:p?p.name:'Гость'};DIR.guests.push(g)}
+  g.photo=c.toDataURL('image/jpeg',.8);res()};
+ img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(!b)return;e.preventDefault();e.stopPropagation();phTarget=b.dataset.ph;$('phFile').click()},true);
+$('phFile').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(!f||!phTarget)return;try{await setPhoto(phTarget,f);S.sample=false;all()}catch(err){}phTarget=null});
+$('dirBtn').addEventListener('click',()=>{dirOpen=!dirOpen;dirEditing=false;renderDir();if(dirOpen)$('dirQ').focus()});
+$('dirQ').addEventListener('input',renderDir);
+$('dirEdit').addEventListener('click',()=>{dirEditing=!dirEditing;renderDir()});
+$('dirBox').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.g){const g=DIR.guests.find(x=>x.id===b.dataset.g);if(!g)return;
+  if(S.people.some(p=>p.id===g.id)){S.people=S.people.filter(p=>p.id!==g.id);delete S.notes[g.id];S.items.forEach(i=>{i.who=i.who.filter(x=>x!==g.id);delete i.cnt[g.id]})}
+  else S.people.push({id:g.id,name:g.name,paid:false});
+  S.sample=false;all();}
+ else if(b.dataset.grp){const gr=DIR.groups.find(x=>x.id===b.dataset.grp);if(!gr)return;
+  if(S.sample){S.people=[];S.items=[];S.notes={};S.sample=false}
+  gr.ids.forEach(id=>{const g=DIR.guests.find(x=>x.id===id);if(g&&!S.people.some(p=>p.id===id))S.people.push({id:g.id,name:g.name,paid:false})});
+  all();}
+ else if(b.dataset.gdel){const id=b.dataset.gdel;DIR.guests=DIR.guests.filter(g=>g.id!==id);DIR.groups.forEach(gr=>gr.ids=gr.ids.filter(x=>x!==id));all();}
+ else if(b.dataset.grpdel){DIR.groups=DIR.groups.filter(g=>g.id!==b.dataset.grpdel);all();}
+});
+$('grpBtn').addEventListener('click',()=>{const f=$('grpForm');f.hidden=!f.hidden;if(!f.hidden){$('grpName').value=$('grpName').value||`Группа, ${new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}`;$('grpName').focus();$('grpName').select()}});
+$('grpForm').addEventListener('submit',e=>{e.preventDefault();const name=$('grpName').value.trim();if(!name)return;
+ S.people.forEach(p=>{if(!DIR.guests.some(g=>g.id===p.id))DIR.guests.push({id:p.id,name:p.name})});
+ const ex=DIR.groups.find(g=>g.name.trim().toLowerCase()===name.toLowerCase());
+ if(ex)ex.ids=S.people.map(p=>p.id);else DIR.groups.push({id:uid(),name,ids:S.people.map(p=>p.id)});
+ $('grpForm').hidden=true;$('grpName').value='';$('grpBtn').textContent='Группа сохранена ✓';setTimeout(()=>$('grpBtn').textContent='Сохранить как группу',1800);all();});
+$('addP').addEventListener('submit',e=>{e.preventDefault();const n=$('pName').value.trim();if(!n)return;addPerson(n);$('pName').value='';S.sample=false;all();$('pName').focus()});
 $('people').addEventListener('click',e=>{const id=e.target.closest('[data-rm]')?.dataset.rm;if(!id)return;S.people=S.people.filter(p=>p.id!==id);delete S.notes[id];S.items.forEach(i=>{i.who=i.who.filter(x=>x!==id);delete i.cnt[id]});S.sample=false;all()});
 $('addI').addEventListener('submit',e=>{e.preventDefault();const n=$('iName').value.trim(),pr=num($('iPrice').value);if(!n&&!pr)return;S.items.push({id:uid(),name:n,price:pr,qty:1,mode:'unit',cnt:{},who:[]});$('iName').value='';$('iPrice').value='';S.sample=false;all();$('iName').focus()});
 $('items').addEventListener('input',e=>{const f=e.target.dataset.f,it=S.items.find(i=>i.id===e.target.closest('.item').dataset.id);if(!f||!it)return;it[f]=f==='name'?e.target.value:e.target.value.replace(',','.');upd()});
@@ -378,7 +541,7 @@ $('copy').addEventListener('click',async e=>{
  const btn=e.currentTarget,old=btn.textContent;
  try{await navigator.clipboard.writeText(lines.join('\n'));btn.textContent='Скопировано'}catch(err){btn.textContent='Не вышло, выделите текст вручную'}
  setTimeout(()=>btn.textContent=old,1800)});
-all();
+renderAll();saveLocal();
 
 // ---- сканирование чека через свой сервер (Railway) ----
 const WORKER_URL='https://split-scanner-production.up.railway.app'; // адрес сервера сканирования
@@ -433,19 +596,147 @@ if(!sent.length&&its.some(i=>num(i.qty)>1))notes.push('Если одинаков
 
 $('scanFile').addEventListener('change',async e=>{
  const f=e.target.files?.[0];e.target.value='';if(!f)return;
+if(!token){msg('Войдите в аккаунт, чтобы сканировать чеки.');openCard('loginCard');return}
  if(!navigator.onLine){msg('Нет интернета. Добавьте позиции вручную: сканирование заработает, когда появится связь.');return}
  const btn=$('scanBtn');btn.classList.add('busy');msg('Готовлю фото…');
  try{
   const images=await prepImages(f);
   msg(images.length>1?`Длинный чек: читаю ${images.length} части вместе, это займёт 20–60 секунд…`:'Читаю чек, это займёт 10–30 секунд…');
   const sent=S.people.map((p,i)=>({i,id:p.id,name:p.name,order:String(S.notes[p.id]||'').trim().slice(0,300)})).filter(x=>x.order);
-  const res=await fetch(WORKER_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({images,people:sent.map(({i,name,order})=>({i,name,order}))})});
-   const r=await res.json().catch(()=>null);
+  const {status,j:r}=await api('/scan',{method:'POST',body:JSON.stringify({images,people:sent.map(({i,name,order})=>({i,name,order}))})});
+  const res={ok:status===200,status};
+   if(res.status===429&&r.limit){$('scanMsg').innerHTML='Дневной лимит исчерпан — если хочешь увеличить лимит, напиши в телеграм <a href="https://t.me/alex_capetown">@alex_capetown</a>';return}
+  if(res.status===401){msg('Войдите в аккаунт, чтобы сканировать чеки.');openCard('loginCard');return}
   if(!res.ok||!r||r.error){msg('Не получилось распознать чек'+(r&&r.error?` (${r.error})`:'')+'. Попробуйте ещё раз или добавьте позиции вручную.');return}
   applyScan(r,sent);
  }catch(err){msg('Не удалось связаться с сервером сканирования. Проверьте интернет и попробуйте ещё раз.')}
  finally{btn.classList.remove('busy')}
 });
+
+// ---- вход, синхронизация, пользователи ----
+const API=WORKER_URL;
+async function api(path,opt={}){
+ const r=await fetch(API+path,{...opt,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})}});
+ let j={};try{j=await r.json()}catch(e){}
+ if(r.status===401&&token&&path!=='/auth/login'&&path!=='/auth/password')logoutLocal('Сессия закончилась, войдите снова');
+ return {ok:r.ok,status:r.status,j};
+}
+function openCard(id){['loginCard','pwCard','adminCard'].forEach(c=>$(c).hidden=c!==id);if(id){$(id).scrollIntoView({behavior:'smooth',block:'start'});const f=$(id).querySelector('input');if(f)setTimeout(()=>f.focus(),300)}}
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).hidden=true));
+function renderAcct(){
+ $('acct').innerHTML=ME
+  ?`<span><b>${esc(ME.login)}</b>${ME.admin?' · админ':''}</span><span class="st" id="syncSt">${esc(syncText)}</span><span style="flex:1"></span>${ME.admin?'<button type="button" data-a="users">Пользователи</button>':''}<button type="button" data-a="pw">Пароль</button><button type="button" data-a="out">Выйти</button>`
+  :`<button type="button" data-a="in">Войти</button><span class="st">чтобы сохранять гостей и сканировать чеки</span>`;
+}
+$('acct').addEventListener('click',async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+ if(a==='in')openCard('loginCard');
+ else if(a==='pw')openCard('pwCard');
+ else if(a==='users'){openCard('adminCard');loadUsers()}
+ else if(a==='out'){if(dirty)await push();api('/auth/logout',{method:'POST'}).catch(()=>{});logoutLocal('')}
+});
+function mergeDir(a,b){const g=new Map(),gr=new Map();[...(a?.guests||[]),...(b?.guests||[])].forEach(x=>{if(x&&x.id&&!g.has(x.id))g.set(x.id,x)});[...(a?.groups||[]),...(b?.groups||[])].forEach(x=>{if(x&&x.id&&!gr.has(x.id))gr.set(x.id,x)});return {guests:[...g.values()],groups:[...gr.values()]}}
+function applyServer(data,version,mergeLocal){
+ const before=JSON.stringify(DIR);
+ if(data&&data.S&&Array.isArray(data.S.people)){S=data.S;normS()}
+ const sd=data&&data.D&&Array.isArray(data.D.guests)?data.D:{guests:[],groups:[]};
+ DIR=mergeLocal?mergeDir(sd,DIR):sd;if(!Array.isArray(DIR.groups))DIR.groups=[];
+ ver=version;lsset(VKEY,String(ver));
+ const changed=mergeLocal&&JSON.stringify(DIR)!==JSON.stringify(mergeDir(sd,{guests:[],groups:[]}));
+ dirty=false;lsset(DTKEY,null);saveLocal();renderAll();
+ if(changed)syncDirty();else setSync('Сохранено в аккаунте');
+}
+async function push(){
+ if(!token||!dirty)return;clearTimeout(pushT);
+ try{
+  const {ok,status,j}=await api('/data',{method:'PUT',body:JSON.stringify({version:ver,data:{v:1,S,D:DIR}})});
+  if(ok){ver=j.version;lsset(VKEY,String(ver));dirty=false;lsset(DTKEY,null);setSync('Сохранено в аккаунте')}
+  else if(status===409)applyServer(j.data,j.version,true);
+  else if(status!==401)setSync('Не сохранилось: '+(j.error||status));
+ }catch(e){setSync('Нет связи — сохранено на телефоне');pushT=setTimeout(push,15000)}
+}
+async function refreshMe(fresh){
+ if(!token){ME=null;renderAcct();return}
+ try{
+  const {ok,j}=await api('/me');if(!ok)return;
+  ME=j;renderAcct();
+  if(j.data==null){dirty=true;lsset(DTKEY,'1');push()}
+  else if(fresh||j.version>ver)applyServer(j.data,j.version,true);
+  else if(dirty)push();
+  else setSync('Сохранено в аккаунте');
+ }catch(e){setSync('Нет связи — работаю на телефоне');if(!ME){ME={login:ls('splitbill-login')||'аккаунт',admin:ls('splitbill-admin')==='1'};renderAcct()}}
+}
+function logoutLocal(note){
+ token=null;ME=null;ver=0;dirty=false;[TKEY,VKEY,DTKEY,'splitbill-login','splitbill-admin'].forEach(k=>lsset(k,null));
+ S=sample();normS();DIR={guests:[],groups:[]};saveLocal();renderAll();renderAcct();openCard(null);
+ if(note){openCard('loginCard');$('lgErr').textContent=note}
+}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('lgErr').textContent='';
+ const b=e.submitter||$('loginForm').querySelector('button');b.disabled=true;
+ try{const {ok,j}=await api('/auth/login',{method:'POST',body:JSON.stringify({login:$('lgLogin').value,password:$('lgPass').value})});
+  if(!ok){$('lgErr').textContent=j.error||'Не получилось войти';return}
+  token=j.token;lsset(TKEY,token);lsset('splitbill-login',j.login);lsset('splitbill-admin',j.admin?'1':null);ver=0;dirty=false;
+  $('lgPass').value='';$('loginCard').hidden=true;await refreshMe(true);
+ }catch(err){$('lgErr').textContent='Нет связи с сервером'}finally{b.disabled=false}
+});
+$('pwForm').addEventListener('submit',async e=>{e.preventDefault();$('pwErr').textContent='';
+ try{const {ok,j}=await api('/auth/password',{method:'POST',body:JSON.stringify({old:$('pwOld').value,new:$('pwNew').value})});
+  if(!ok){$('pwErr').textContent=j.error||'Не получилось';return}
+  $('pwOld').value='';$('pwNew').value='';$('pwErr').textContent='';$('pwCard').hidden=true;setSync('Пароль изменён');
+ }catch(err){$('pwErr').textContent='Нет связи с сервером'}
+});
+// ---- администратор ----
+const genPw=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',r=new Uint32Array(10);crypto.getRandomValues(r);return [...r].map(x=>a[x%a.length]).join('')};
+const SITE='https://alekseikirov.github.io/split/';
+function showCreds(login,pw,title){
+ const t=`Делим счёт: ${SITE}\nЛогин: ${login}\nПароль: ${pw}`;
+ $('admNew').hidden=false;$('admNew').textContent='';
+ const p=document.createElement('div');p.textContent=`${title}\n${t}`;$('admNew').append(p);
+ const b=document.createElement('button');b.type='button';b.className='pri';b.textContent='Скопировать для отправки';
+ b.onclick=async()=>{try{await navigator.clipboard.writeText(t);b.textContent='Скопировано'}catch(e){b.textContent='Не вышло, выделите текст'}};
+ $('admNew').append(b);
+}
+let admUsers=[],admDef=10,admConfirm=null;
+async function loadUsers(){
+ $('admErr').textContent='';
+ try{const {ok,j}=await api('/admin/users');if(!ok){$('admErr').textContent=j.error||'Не получилось загрузить';return}
+  admUsers=j.users;admDef=j.defaultLimit;renderUsers();
+ }catch(e){$('admErr').textContent='Нет связи с сервером'}
+}
+function renderUsers(){
+ const ago=d=>{if(!d)return 'ещё не входил';const m=Math.round((Date.now()-new Date(d))/60000);return m<60?'был(а) недавно':m<1440?`был(а) ${Math.round(m/60)} ч назад`:`был(а) ${Math.round(m/1440)} дн. назад`};
+ $('admUsers').innerHTML=admUsers.map(u=>`<div class="au" data-u="${u.id}">
+  <div class="au-top"><b>${esc(u.login)}</b><span class="au-meta">${u.is_admin?'администратор':ago(u.last_seen)}</span></div>
+  <div class="au-meta">Сканов сегодня: ${u.scans_today}${u.is_admin?' · без лимита':` из ${u.scan_limit??admDef}`}</div>
+  ${u.is_admin?'':`<div class="au-row"><label>Лимит в день <input type="number" inputmode="numeric" min="0" max="1000" data-lim value="${u.scan_limit??''}" placeholder="${admDef}"></label>
+   <button type="button" data-reset>Новый пароль</button>
+   <button type="button" class="danger" data-del>${admConfirm===u.id?'Точно удалить?':'Удалить'}</button></div>`}
+ </div>`).join('');
+ $('admHint').textContent=`Пустой лимит — по умолчанию (${admDef} в день). 0 — сканирование выключено.`;
+}
+$('admGen').addEventListener('click',()=>{$('admPass').value=genPw()});
+$('admAdd').addEventListener('submit',async e=>{e.preventDefault();$('admErr').textContent='';
+ const login=$('admLogin').value.trim().toLowerCase(),pw=$('admPass').value.trim()||genPw();
+ try{const {ok,j}=await api('/admin/users',{method:'POST',body:JSON.stringify({login,password:pw})});
+  if(!ok){$('admErr').textContent=j.error||'Не получилось';return}
+  $('admLogin').value='';$('admPass').value='';showCreds(login,pw,'Пользователь создан. Отправьте другу:');loadUsers();
+ }catch(err){$('admErr').textContent='Нет связи с сервером'}
+});
+$('admUsers').addEventListener('change',async e=>{if(!e.target.dataset||!('lim' in e.target.dataset))return;
+ const id=+e.target.closest('[data-u]').dataset.u,v=e.target.value.trim();
+ const {ok,j}=await api('/admin/users/limit',{method:'POST',body:JSON.stringify({id,limit:v===''?null:+v})});
+ if(!ok)$('admErr').textContent=j.error||'Не получилось';else loadUsers();
+});
+$('admUsers').addEventListener('click',async e=>{const row=e.target.closest('[data-u]');if(!row)return;const id=+row.dataset.u,u=admUsers.find(x=>x.id===id);
+ if(e.target.closest('[data-reset]')){const pw=genPw();const {ok,j}=await api('/admin/users/password',{method:'POST',body:JSON.stringify({id,password:pw})});
+  if(ok)showCreds(u.login,pw,'Новый пароль. Старый больше не работает:');else $('admErr').textContent=j.error||'Не получилось'}
+ else if(e.target.closest('[data-del]')){
+  if(admConfirm!==id){admConfirm=id;renderUsers();return}
+  admConfirm=null;const {ok,j}=await api('/admin/users/delete',{method:'POST',body:JSON.stringify({id})});
+  if(!ok)$('admErr').textContent=j.error||'Не получилось';loadUsers()}
+});
+window.addEventListener('online',()=>{if(dirty)push()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&token)refreshMe(false);else if(dirty)push()});
+renderAcct();refreshMe(false);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
