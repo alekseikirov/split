@@ -811,5 +811,25 @@ renderAcct();refreshMe(false);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
+<script>
+// Типографика: короткие слова, числа и тире не остаются висеть в конце строки
+(()=>{
+ const NB=' ';
+ const fix=t=>t
+  .replace(/(?<=^|[\s («"„—–-])([А-ЯЁа-яёA-Za-z]{1,3}(?:\/[А-ЯЁа-яёA-Za-z]{1,3})?|\d+[.,]?\d*) +(?=[^\s—–])/g,'$1'+NB)
+  .replace(/ +([—–])(?=\s)/g,NB+'$1')
+  .replace(/([А-ЯЁа-яё])\/(?=[А-ЯЁа-яё])/g,'$1/\u2060');
+ const skip=n=>{const p=n.parentElement;return !p||p.closest('script,style,textarea,input,[contenteditable],code,pre')};
+ const run=root=>{
+  if(root.nodeType===3){if(!skip(root)){const v=fix(root.nodeValue);if(v!==root.nodeValue)root.nodeValue=v}return}
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+  while((n=w.nextNode())){if(skip(n)||!/ /.test(n.nodeValue))continue;const v=fix(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+ };
+ const go=()=>{run(document.body);
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')run(m.target);else m.addedNodes.forEach(run)}})
+   .observe(document.body,{childList:true,subtree:true,characterData:true})};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
+</script>
 </body>
 </html>
