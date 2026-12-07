@@ -56,7 +56,7 @@ button{font:inherit;font-size:15px;min-height:44px;border-radius:12px;border:0;p
 .chip .x{opacity:.6;font-size:16px;line-height:1}
 #people.chips{gap:6px}
 #people .chip{min-height:30px;font-size:13px;padding:0 4px 0 10px;gap:2px}
-#people .chip .x{min-width:22px;min-height:26px!important;font-size:15px;display:inline-flex;align-items:center;justify-content:center;padding:0 0 2px!important}
+#people .chip .x{width:24px;height:24px;min-width:24px;min-height:24px!important;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;padding:0!important;opacity:.55}#people .chip .x svg{width:13px;height:13px;display:block}
 .items{display:grid;gap:12px;margin-bottom:14px}
 .item{border:1.5px solid var(--line);border-radius:14px;padding:12px}
 .item.un{border-color:var(--acc);background:var(--acc2)}
@@ -125,9 +125,9 @@ form.row input{flex:1}form.row button{flex:none}
 .item.chk{border-color:#e8a33d;background:light-dark(#fff6e6,#3a2c14)}
 .det .note{display:block;font-size:12px;opacity:.85;margin-bottom:3px;overflow-wrap:anywhere}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}.hrow h1{margin:0}
-.upill{flex:none;display:inline-flex;align-items:center;gap:10px;background:#fff!important;color:#22141b;border-radius:999px;padding:4px 16px 4px 4px;min-height:48px;font-size:16px;font-weight:500;box-shadow:0 4px 14px -6px #0006;max-width:46vw}
+.upill{flex:none;display:inline-flex;align-items:center;gap:10px;background:#fff!important;color:#22141b;border-radius:999px;padding:4px 12px 4px 4px;min-height:32px;font-size:16px;font-weight:500;box-shadow:0 4px 14px -6px #0006;max-width:46vw}
 .upill span.nm2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.upill .av{width:40px;height:40px;font-size:14px}
+.upill .av{width:30px;height:30px;font-size:12px}
 .prof{display:flex;align-items:center;gap:14px}
 .profav .av{width:72px;height:72px;font-size:22px}
 .prof-name{font-size:20px;font-weight:700;overflow-wrap:anywhere}
@@ -407,7 +407,7 @@ const photoOf=id=>{const ph=DIR.guests.find(g=>g.id===id)?.photo;return typeof p
 const initials=n=>String(n).trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
 const av=(p,cls='')=>{const ph=photoOf(p.id);return ph?`<img class="av ${cls}" src="${ph}" alt="">`:`<span class="av ini ${cls}">${esc(initials(p.name))}</span>`};
 function renderPeople(){
- $('people').innerHTML=S.people.length?S.people.map(p=>`<span class="chip pc"><button type="button" class="avb" data-ph="${esc(p.id)}" aria-label="Фото: ${esc(p.name)}">${av(p)}</button>${esc(p.name)}<button class="x" data-rm="${esc(p.id)}" aria-label="Убрать ${esc(p.name)}" style="min-height:0;padding:0;background:none">×</button></span>`).join('')+'<span class="hint phhint">Нажмите на кружок, чтобы добавить фото</span>':'<span class="hint">Добавьте участников</span>';
+ $('people').innerHTML=S.people.length?S.people.map(p=>`<span class="chip pc"><button type="button" class="avb" data-ph="${esc(p.id)}" aria-label="Фото: ${esc(p.name)}">${av(p)}</button>${esc(p.name)}<button class="x" data-rm="${esc(p.id)}" aria-label="Убрать ${esc(p.name)}" style="min-height:0;padding:0;background:none"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></span>`).join('')+'<span class="hint phhint">Нажмите на кружок, чтобы добавить фото</span>':'<span class="hint">Добавьте участников</span>';
 }
 // В чипах под позициями — только имя; если имена совпадают, добавляем первую букву фамилии
 function shortName(p){
