@@ -26,7 +26,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body.locked .top,body.locked .acct,body.locked main>.res,body.locked main>div>*:not(#loginCard),body.locked [data-close="loginCard"]{display:none!important}
+body.locked .top,body.locked .upill,body.locked main>.res,body.locked main>div>*:not(#loginCard),body.locked [data-close="loginCard"]{display:none!important}
 body.locked #loginCard{display:block!important}
 body.locked main{grid-template-columns:minmax(0,520px);justify-content:center}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
@@ -122,9 +122,16 @@ form.row input{flex:1}form.row button{flex:none}
 .chk-note{font-size:12px;font-weight:700;color:#b26a00;margin:-4px 0 8px}
 .item.chk{border-color:#e8a33d;background:light-dark(#fff6e6,#3a2c14)}
 .det .note{display:block;font-size:12px;opacity:.85;margin-bottom:3px;overflow-wrap:anywhere}
-.acct{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:14px;font-size:14px;color:#e9d3dd}
-.acct b{color:#fff}.acct button{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px;background:#ffffff1f;color:#fff}
-.acct .st{font-size:13px;opacity:.85}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}.hrow h1{margin:0}
+.upill{flex:none;display:inline-flex;align-items:center;gap:10px;background:#fff!important;color:#22141b;border-radius:999px;padding:4px 16px 4px 4px;min-height:48px;font-size:16px;font-weight:500;box-shadow:0 4px 14px -6px #0006;max-width:46vw}
+.upill span.nm2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.upill .av{width:40px;height:40px;font-size:14px}
+.prof{display:flex;align-items:center;gap:14px}
+.profav .av{width:72px;height:72px;font-size:22px}
+.prof-name{font-size:20px;font-weight:700;overflow-wrap:anywhere}
+.prof-acts{display:flex;flex-wrap:wrap;gap:8px}.prof-acts button{flex:1 1 140px}
+.prof-acts .danger,.au-row .danger{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+.au-top .av{width:28px;height:28px;margin-right:8px;vertical-align:middle}
 .cardhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}.cardhead h2{margin:0}
 .err{color:var(--acc);font-size:14px;margin:0;min-height:0}.err:empty{display:none}
 .adm-add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
@@ -167,17 +174,31 @@ form.row input{flex:1}form.row button{flex:none}
 </head>
 <body>
 <header>
- <h1>Делим счёт</h1>
+ <div class="hrow"><h1>Делим счёт</h1><button type="button" class="upill" id="upill" hidden aria-label="Профиль"></button></div>
  <p>Отметьте, кто что заказал. Чаевые делятся пропорционально заказу, а внизу видно, кто уже отдал деньги.</p>
  <div class="top">
   <button class="ghost" id="newBill">Новый счёт</button>
   <button class="ghost" id="newGroup">Новая группа</button>
  </div>
- <div class="acct" id="acct"></div>
 </header>
 
 <main>
  <div style="display:grid;gap:16px">
+  <section class="card" id="profCard" hidden>
+   <div class="cardhead"><h2>Профиль</h2><button class="link" data-close="profCard">закрыть</button></div>
+   <div class="prof">
+    <button type="button" class="avb profav" id="profAv" aria-label="Загрузить своё фото"></button>
+    <div><div class="prof-name" id="profName"></div><div class="hint" id="profRole"></div><div class="hint" id="syncSt"></div></div>
+   </div>
+   <p class="hint" style="margin:8px 0 12px">Нажмите на фото, чтобы загрузить своё.</p>
+   <div class="prof-acts">
+    <button type="button" id="profUsers" hidden>Пользователи</button>
+    <button type="button" id="profPw">Сменить пароль</button>
+    <button type="button" class="danger" id="profOut">Выйти</button>
+   </div>
+   <input type="file" accept="image/*" id="meFile" hidden>
+  </section>
+
   <section class="card" id="loginCard" hidden>
    <div class="cardhead"><h2>Вход</h2><button class="link" data-close="loginCard">закрыть</button></div>
    <form id="loginForm" class="set">
@@ -489,6 +510,10 @@ $('orders').addEventListener('focusout',()=>setTimeout(renderOrders,0));
 try{if(localStorage.getItem('splitbill-ordopen')==='0')$('ordBox').open=false}catch(e){}
 $('ordBox').addEventListener('toggle',()=>{try{localStorage.setItem('splitbill-ordopen',$('ordBox').open?'1':'0')}catch(e){}});
 let phTarget=null;
+function cropPhoto(file,S2){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);
+ img.onload=()=>{URL.revokeObjectURL(url);const m=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=S2;
+  c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S2,S2);res(c.toDataURL('image/jpeg',.8))};
+ img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url})}
 function setPhoto(id,file){return new Promise((res,rej)=>{
  const img=new Image(),url=URL.createObjectURL(file);
  img.onload=()=>{URL.revokeObjectURL(url);const S2=112,m=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=S2;
@@ -631,20 +656,30 @@ async function api(path,opt={}){
  if(r.status===401&&token&&path!=='/auth/login'&&path!=='/auth/password')logoutLocal('Сессия закончилась, войдите снова');
  return {ok:r.ok,status:r.status,j};
 }
-function openCard(id){['loginCard','pwCard','adminCard'].forEach(c=>$(c).hidden=c!==id);if(id){$(id).scrollIntoView({behavior:'smooth',block:'start'});const f=$(id).querySelector('input');if(f)setTimeout(()=>f.focus(),300)}}
+function openCard(id){['profCard','loginCard','pwCard','adminCard'].forEach(c=>$(c).hidden=c!==id);if(id){$(id).scrollIntoView({behavior:'smooth',block:'start'});const f=$(id).querySelector('input');if(f)setTimeout(()=>f.focus(),300)}}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).hidden=true));
+const meAv=()=>{const ph=ME&&ME.photo&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(ME.photo)?ME.photo:'';const n=ME?ME.login:'';return ph?`<img class="av" src="${ph}" alt="">`:`<span class="av ini">${esc(initials(n))}</span>`};
 function renderAcct(){
  document.body.classList.toggle('locked',!token);
- $('acct').innerHTML=ME
-  ?`<span><b>${esc(ME.login)}</b>${ME.admin?' · админ':''}</span><span class="st" id="syncSt">${esc(syncText)}</span><span style="flex:1"></span>${ME.admin?'<button type="button" data-a="users">Пользователи</button>':''}<button type="button" data-a="pw">Пароль</button><button type="button" data-a="out">Выйти</button>`
-  :`<button type="button" data-a="in">Войти</button><span class="st">чтобы сохранять гостей и сканировать чеки</span>`;
+ $('upill').hidden=!ME;
+ if(!ME){$('profCard').hidden=true;return}
+ $('upill').innerHTML=`${meAv()}<span class="nm2">${esc(ME.login)}</span>`;
+ $('profAv').innerHTML=meAv();
+ $('profName').textContent=ME.login;
+ $('profRole').textContent=ME.admin?'Администратор':(ME.scans&&ME.scans.limit!=null?`Сканов сегодня: ${ME.scans.used} из ${ME.scans.limit}`:'');
+ $('syncSt').textContent=syncText;
+ $('profUsers').hidden=!ME.admin;
 }
-$('acct').addEventListener('click',async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
- if(a==='in')openCard('loginCard');
- else if(a==='pw')openCard('pwCard');
- else if(a==='users'){openCard('adminCard');loadUsers()}
- else if(a==='out'){if(dirty)await push();api('/auth/logout',{method:'POST'}).catch(()=>{});logoutLocal('')}
+$('upill').addEventListener('click',()=>{if($('profCard').hidden)openCard('profCard');else $('profCard').hidden=true});
+$('profPw').addEventListener('click',()=>openCard('pwCard'));
+$('profUsers').addEventListener('click',()=>{openCard('adminCard');loadUsers()});
+$('profOut').addEventListener('click',async()=>{if(dirty)await push();api('/auth/logout',{method:'POST'}).catch(()=>{});logoutLocal('')});
+$('profAv').addEventListener('click',e=>{e.stopPropagation();$('meFile').click()});
+$('meFile').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;
+ try{const ph=await cropPhoto(f,160);const {ok,j}=await api('/me/photo',{method:'POST',body:JSON.stringify({photo:ph})});
+  if(ok){ME.photo=ph;lsset('splitbill-photo',ph);renderAcct()}else setSync(j.error||'Фото не сохранилось')}catch(err){setSync('Фото не сохранилось')}
 });
+
 function mergeDir(a,b){const g=new Map(),gr=new Map();[...(a?.guests||[]),...(b?.guests||[])].forEach(x=>{if(x&&x.id&&!g.has(x.id))g.set(x.id,x)});[...(a?.groups||[]),...(b?.groups||[])].forEach(x=>{if(x&&x.id&&!gr.has(x.id))gr.set(x.id,x)});return {guests:[...g.values()],groups:[...gr.values()]}}
 function applyServer(data,version,mergeLocal){
  const before=JSON.stringify(DIR);
@@ -669,15 +704,15 @@ async function refreshMe(fresh){
  if(!token){ME=null;renderAcct();return}
  try{
   const {ok,j}=await api('/me');if(!ok)return;
-  ME=j;renderAcct();
+  ME=j;lsset('splitbill-photo',j.photo||null);renderAcct();
   if(j.data==null){dirty=true;lsset(DTKEY,'1');push()}
   else if(fresh||j.version>ver)applyServer(j.data,j.version,true);
   else if(dirty)push();
   else setSync('Сохранено в аккаунте');
- }catch(e){setSync('Нет связи — работаю на телефоне');if(!ME){ME={login:ls('splitbill-login')||'аккаунт',admin:ls('splitbill-admin')==='1'};renderAcct()}}
+ }catch(e){setSync('Нет связи — работаю на телефоне');if(!ME){ME={login:ls('splitbill-login')||'аккаунт',admin:ls('splitbill-admin')==='1',photo:ls('splitbill-photo')||''};renderAcct()}}
 }
 function logoutLocal(note){
- token=null;ME=null;ver=0;dirty=false;[TKEY,VKEY,DTKEY,'splitbill-login','splitbill-admin'].forEach(k=>lsset(k,null));
+ token=null;ME=null;ver=0;dirty=false;[TKEY,VKEY,DTKEY,'splitbill-login','splitbill-admin','splitbill-photo'].forEach(k=>lsset(k,null));
  S=sample();normS();DIR={guests:[],groups:[]};saveLocal();renderAll();renderAcct();openCard(null);
  if(note){openCard('loginCard');$('lgErr').textContent=note}
 }
@@ -716,7 +751,7 @@ async function loadUsers(){
 function renderUsers(){
  const ago=d=>{if(!d)return 'ещё не входил';const m=Math.round((Date.now()-new Date(d))/60000);return m<60?'был(а) недавно':m<1440?`был(а) ${Math.round(m/60)} ч назад`:`был(а) ${Math.round(m/1440)} дн. назад`};
  $('admUsers').innerHTML=admUsers.map(u=>`<div class="au" data-u="${u.id}">
-  <div class="au-top"><b>${esc(u.login)}</b><span class="au-meta">${u.is_admin?'администратор':ago(u.last_seen)}</span></div>
+  <div class="au-top"><span>${u.photo&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u.photo)?`<img class="av" src="${u.photo}" alt="">`:`<span class="av ini">${esc(initials(u.login))}</span>`}<b>${esc(u.login)}</b></span><span class="au-meta">${u.is_admin?'администратор':ago(u.last_seen)}</span></div>
   <div class="au-meta">Сканов сегодня: ${u.scans_today}${u.is_admin?' · без лимита':` из ${u.scan_limit??admDef}`}</div>
   ${u.is_admin?'':`<div class="au-row"><label>Лимит в день <input type="number" inputmode="numeric" min="0" max="1000" data-lim value="${u.scan_limit??''}" placeholder="${admDef}"></label>
    <button type="button" data-reset>Новый пароль</button>
