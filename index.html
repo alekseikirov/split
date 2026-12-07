@@ -105,7 +105,7 @@ form.row input{flex:1}form.row button{flex:none}
 .bar{height:10px;border-radius:9px;background:var(--chip);overflow:hidden;margin:14px 0 4px}
 .bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
 .warn{background:var(--acc2);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
-.warn:empty{display:none}.warn>div+div{margin-top:12px}.wl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px}.wl li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px dashed #0002}.wl a{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}.wl b{font:600 13px/1.5 'JetBrains Mono',monospace;white-space:nowrap}
+.warn:empty{display:none}.warn>div+div{margin-top:12px}.wl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px}.wl li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:12px;padding:6px 0;border-top:1px dashed #0002}.wl a{overflow-wrap:anywhere}.wl a{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}.wl b{font:600 13px/1.5 'JetBrains Mono',monospace;white-space:nowrap}
 .item.flash{animation:flash 1.6s}@keyframes flash{0%,40%{box-shadow:0 0 0 4px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .acts button{flex:1 1 140px}
