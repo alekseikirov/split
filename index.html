@@ -483,7 +483,9 @@ function famsOf(s=S){const ids=s.people.map(p=>p.id);
  return (DIR.fams||[]).map(f=>({id:f.id,ids:ids.filter(id=>f.ids.includes(id))})).filter(f=>f.ids.length>1)}
 const famOf=(id,fs)=>fs.find(f=>f.ids.includes(id));
 const joinRu=a=>a.length>1?a.slice(0,-1).join(', ')+' и '+a[a.length-1]:a.join('');
-const famName=(f,s=S)=>joinRu(f.ids.map(id=>s.people.find(p=>p.id===id)).filter(Boolean).map(p=>String(p.name).trim().split(/\s+/)[0]));
+// имена в семье: только имя, а при одинаковых именах — с первой буквой фамилии («Анна П. и Анна С.»)
+const firstNames=ns=>{const w=ns.map(n=>String(n).trim().split(/\s+/));return w.map(x=>w.filter(y=>y[0]===x[0]).length>1&&x[1]?`${x[0]} ${x[1][0]}.`:x[0])};
+const famName=(f,s=S)=>joinRu(firstNames(f.ids.map(id=>s.people.find(p=>p.id===id)).filter(Boolean).map(p=>p.name)));
 
 // ---- фото гостей ----
 const photoOf=id=>{const ph=DIR.guests.find(g=>g.id===id)?.photo;return typeof ph==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(ph)?ph:''};
@@ -772,7 +774,7 @@ function renderHist(){
  const units=[],seen=new Set();
  per.forEach(o=>{if(seen.has(o.id))return;const f=(DIR.fams||[]).find(f=>f.ids.includes(o.id));
   const ids=f?f.ids.filter(id=>per.has(id)):[o.id];ids.forEach(id=>seen.add(id));
-  units.push({ids,name:ids.length>1?joinRu(ids.map(id=>String(per.get(id).name).trim().split(/\s+/)[0])):o.name,owe:ids.reduce((a,id)=>a+per.get(id).owe,0)})});
+  units.push({ids,name:ids.length>1?joinRu(firstNames(ids.map(id=>per.get(id).name))):o.name,owe:ids.reduce((a,id)=>a+per.get(id).owe,0)})});
  const dueU=units.filter(u=>Math.abs(u.owe)>0.5).sort((a,b)=>b.owe-a.owe);
  const dueSum=dueU.filter(u=>u.owe>0).reduce((a,u)=>a+u.owe,0);
  $('histDebts').innerHTML=!bills.length?'':`<div class="debts"><h3>${dueU.length?`Не собрано ${R(dueSum)}`:'Все рассчитались ✓'}</h3>${dueU.map(u=>{
@@ -952,15 +954,22 @@ function mergeDir(a,b){
  const guests=pick('guests'),gid=new Set(guests.map(g=>g.id));
  return {guests,groups:pick('groups').map(g=>({...g,ids:g.ids.filter(id=>gid.has(id))})),fams:pick('fams').map(f=>({...f,ids:f.ids.filter(id=>gid.has(id))})).filter(f=>f.ids.length>1),del}}
 function applyServer(data,version,mergeLocal){
- const before=JSON.stringify(DIR);
- if(data&&data.S&&Array.isArray(data.S.people)){S=data.S;normS()}
+ // есть несохранённые правки на этом устройстве — не переключаем открытый счёт на счёт другого устройства
+ const loc=S,keep=mergeLocal&&dirty&&!loc.sample&&(loc.items.length||loc.people.length);
+ const sh=normH(data&&data.H),hk=h=>h.bills.map(b=>b.id+':'+b.upd).sort().join()+'|'+h.del.length;
+ H=mergeLocal?mergeH(sh,H):mergeH(sh,{});
+ const srv=data&&data.S&&Array.isArray(data.S.people)?data.S:null;
+ let kept=false;
+ if(keep&&(!srv||srv.id!==loc.id)){kept=true}
+ else if(keep){const hb=H.bills.find(b=>b.id===loc.id);S=hb?JSON.parse(JSON.stringify(hb.S)):srv;kept=true; // один и тот же счёт: берём более свежую версию
+  if(JSON.stringify(S.items)!==JSON.stringify(loc.items))setTimeout(()=>toast('Этот счёт одновременно меняли на другом устройстве — оставлена более свежая версия. Проверьте позиции.',false),0)}
+ else if(srv)S=srv;
+ normS();
  const sd=data&&data.D&&Array.isArray(data.D.guests)?data.D:{guests:[],groups:[]};
  DIR=mergeLocal?mergeDir(sd,DIR):sd;if(!Array.isArray(DIR.groups))DIR.groups=[];if(!Array.isArray(DIR.fams))DIR.fams=[];if(!Array.isArray(DIR.del))DIR.del=[];
  const deduped=dedupeDir();
- const sh=normH(data&&data.H),hk=h=>h.bills.map(b=>b.id+':'+b.upd).sort().join()+'|'+h.del.length;
- H=mergeLocal?mergeH(sh,H):mergeH(sh,{});
  ver=version;lsset(VKEY,String(ver));
- const changed=deduped||mergeLocal&&(JSON.stringify(DIR)!==JSON.stringify(mergeDir(sd,{}))||hk(H)!==hk(mergeH(sh,{})));
+ const changed=kept||deduped||mergeLocal&&(JSON.stringify(DIR)!==JSON.stringify(mergeDir(sd,{}))||hk(H)!==hk(mergeH(sh,{})));
  dirty=false;lsset(DTKEY,null);saveLocal();renderAll();
  if(changed)syncDirty();else setSync('Сохранено в аккаунте');
 }

@@ -1,6 +1,6 @@
 // Офлайн-режим: калькулятор открывается и без интернета.
 // После каждого изменения index.html увеличьте номер версии, чтобы телефоны получили обновление.
-const CACHE = 'split-v32';
+const CACHE = 'split-v33';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -16,7 +16,8 @@ self.addEventListener('fetch', e => {
   if (url.origin === location.origin) {
     // свои файлы: сначала сеть (чтобы приходили обновления), без сети — из кэша
     e.respondWith(fetch(req).then(res => {
-      const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res;
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+      return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./index.html'))));
   } else if (url.hostname.endsWith('fonts.googleapis.com') || url.hostname.endsWith('fonts.gstatic.com')) {
     // шрифты: из кэша, если уже скачаны
