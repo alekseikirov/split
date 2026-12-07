@@ -216,6 +216,7 @@ form.row input{flex:1}form.row button{flex:none}
    </div>
    <p class="hint" style="margin:8px 0 12px">Нажмите на фото, чтобы загрузить своё.</p>
    <div class="prof-acts">
+    <button type="button" id="profReload">Обновить приложение</button>
     <button type="button" id="profUsers" hidden>Пользователи</button>
     <button type="button" id="profPw">Сменить пароль</button>
     <button type="button" class="danger" id="profOut">Выйти</button>
@@ -906,6 +907,12 @@ function renderAcct(){
 }
 $('upill').addEventListener('click',()=>{if($('profCard').hidden)openCard('profCard');else $('profCard').hidden=true});
 $('profPw').addEventListener('click',()=>openCard('pwCard'));
+// В приложении с домашнего экрана нет кнопки «обновить»: сохраняем данные, сбрасываем кэш и перезагружаем
+$('profReload').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Обновляю…';
+ try{if(dirty)await push()}catch(err){}
+ try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch(err){}
+ try{for(const k of await caches.keys())await caches.delete(k)}catch(err){}
+ location.reload()});
 $('profUsers').addEventListener('click',()=>{openCard('adminCard');loadUsers()});
 $('profOut').addEventListener('click',async()=>{if(dirty)await push();api('/auth/logout',{method:'POST'}).catch(()=>{});logoutLocal('')});
 $('profAv').addEventListener('click',e=>{e.stopPropagation();$('meFile').click()});
