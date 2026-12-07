@@ -187,8 +187,8 @@ form.row input{flex:1}form.row button{flex:none}
 .avs{display:inline-flex}.avs .av+.av{margin-left:-10px;box-shadow:0 0 0 2px var(--paper)}.drow .avs .av.sm{margin-right:0}.drow .avs{margin-right:6px}
 .p.fam .det .fmh{display:flex;justify-content:space-between;gap:10px;color:var(--ink);font-weight:600;margin-top:6px}
 .p.fam .det .fmh:first-child{margin-top:0}.p.fam .det .fmh b{font:600 13px/1.4 'JetBrains Mono',monospace}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;display:flex;align-items:center;gap:14px;background:#22141b;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 10px 30px -10px #000a;max-width:calc(100vw - 24px);font-size:15px}
-.toast button{background:none;color:var(--acc);font-weight:700;min-height:40px;padding:0 10px}
+.toast{position:fixed;left:12px;right:12px;margin:0 auto;width:fit-content;max-width:440px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;display:flex;align-items:center;gap:10px;background:#22141b;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 10px 30px -10px #000a;max-width:calc(100vw - 24px);font-size:15px}
+.toast span{flex:1;line-height:1.3}.toast button{flex:none;background:none;color:var(--acc);font-weight:700;min-height:40px;padding:0 10px}
 .sample{font-size:13px;color:var(--mute);margin-top:10px}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -389,7 +389,11 @@ if(!S||!Array.isArray(S.people))S=sample();
 const DKEY='splitbill-dir';
 let DIR;try{DIR=JSON.parse(localStorage.getItem(DKEY))}catch(e){}
 if(!DIR||!Array.isArray(DIR.guests))DIR={guests:[],groups:[]};
-if(!Array.isArray(DIR.groups))DIR.groups=[];if(!Array.isArray(DIR.fams))DIR.fams=[];
+if(!Array.isArray(DIR.groups))DIR.groups=[];if(!Array.isArray(DIR.fams))DIR.fams=[];if(!Array.isArray(DIR.del))DIR.del=[];
+// удалённые гости, группы и семьи помним по id, чтобы другое устройство не вернуло их при синхронизации
+const kill=(...ids)=>{DIR.del=[...new Set([...(DIR.del||[]),...ids])].slice(-2000)};
+const unkill=id=>{DIR.del=(DIR.del||[]).filter(x=>x!==id)};
+const touch=o=>{if(o)o.upd=Date.now();return o};
 function normS(){
 S.tipIn=S.tipIn||'';S.rate='';S.notes=S.notes||{};S.fg=S.fg||{};if(!S.id)S.id=uid();if(!S.at)S.at=new Date().toISOString();
 S.items.forEach(it=>{it.who=it.who||[];it.cnt=it.cnt||{};if(!it.mode)it.mode=(Math.round(num(it.qty))>1&&it.who.length)?'share':'unit'});
@@ -430,7 +434,7 @@ function addPerson(name){
  if(S.people.some(p=>p.id===g.id))return false;
  S.people.push({id:g.id,name:g.name,paid:false});return true;
 }
-if(!S.sample)S.people.forEach(p=>{if(!DIR.guests.some(g=>g.id===p.id)&&!guestByName(p.name))DIR.guests.push({id:p.id,name:p.name})});
+if(!S.sample)S.people.forEach(p=>{if(!DIR.guests.some(g=>g.id===p.id)&&!guestByName(p.name)&&!DIR.del.includes(p.id))DIR.guests.push({id:p.id,name:p.name})});
 setTimeout(()=>{if(dedupeDir()){save();renderAll()}},0);
 const $=id=>document.getElementById(id);
 
@@ -638,23 +642,23 @@ function setPhoto(id,file){return new Promise((res,rej)=>{
   c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S2,S2);
   const p=S.people.find(x=>x.id===id);let g=DIR.guests.find(x=>x.id===id);
   if(!g){g={id,name:p?p.name:'Гость'};DIR.guests.push(g)}
-  g.photo=c.toDataURL('image/jpeg',.8);res()};
+  g.photo=c.toDataURL('image/jpeg',.8);touch(g);unkill(g.id);res()};
  img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(!b)return;e.preventDefault();e.stopPropagation();phTarget=b.dataset.ph;$('phFile').click()},true);
 $('phFile').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(!f||!phTarget)return;try{await setPhoto(phTarget,f);S.sample=false;all()}catch(err){}phTarget=null});
 $('dirBtn').addEventListener('click',()=>{dirOpen=!dirOpen;dirEditing=false;renderDir();if(dirOpen)$('dirQ').focus()});
 $('dirQ').addEventListener('input',renderDir);
 $('dirEdit').addEventListener('click',()=>{dirEditing=!dirEditing;editGrp=null;renderDir()});
-$('geName').addEventListener('input',e=>{const g=DIR.groups.find(x=>x.id===editGrp);if(!g)return;g.name=e.target.value;save();const ch=document.querySelector(`[data-gedit="${CSS.escape(g.id)}"]`);if(ch)ch.firstChild.textContent=`${g.name} · ${g.ids.length}`});
-$('geName').addEventListener('change',e=>{const g=DIR.groups.find(x=>x.id===editGrp);if(g&&!g.name.trim()){g.name='Группа';all()}});
+$('geName').addEventListener('input',e=>{const g=DIR.groups.find(x=>x.id===editGrp);if(!g)return;g.name=e.target.value;touch(g);save();const ch=document.querySelector(`[data-gedit="${CSS.escape(g.id)}"]`);if(ch)ch.firstChild.textContent=`${g.name} · ${g.ids.length}`});
+$('geName').addEventListener('change',e=>{const g=DIR.groups.find(x=>x.id===editGrp);if(g&&!g.name.trim()){g.name='Группа';touch(g);all()}});
 $('geGuests').addEventListener('click',e=>{const b=e.target.closest('[data-gm]');const g=DIR.groups.find(x=>x.id===editGrp);if(!b||!g)return;const id=b.dataset.gm;
- g.ids=g.ids.includes(id)?g.ids.filter(x=>x!==id):[...g.ids,id];save();renderDir()});
+ g.ids=g.ids.includes(id)?g.ids.filter(x=>x!==id):[...g.ids,id];touch(g);save();renderDir()});
 $('geDone').addEventListener('click',()=>{editGrp=null;renderDir()});
-$('geDel').addEventListener('click',()=>{const g=DIR.groups.find(x=>x.id===editGrp);if(!g)return;snap(`Группа «${g.name}» удалена`);DIR.groups=DIR.groups.filter(x=>x.id!==g.id);editGrp=null;all()});
+$('geDel').addEventListener('click',()=>{const g=DIR.groups.find(x=>x.id===editGrp);if(!g)return;snap(`Группа «${g.name}» удалена`);kill(g.id);DIR.groups=DIR.groups.filter(x=>x.id!==g.id);editGrp=null;all()});
 $('dirBox').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.g){const g=DIR.guests.find(x=>x.id===b.dataset.g);if(!g)return;
-  if(S.people.some(p=>p.id===g.id)){snap(`${g.name} убран(а) из-за стола`);S.people=S.people.filter(p=>p.id!==g.id);delete S.notes[g.id];S.items.forEach(i=>{i.who=i.who.filter(x=>x!==g.id);delete i.cnt[g.id]})}
+  if(S.people.some(p=>p.id===g.id)){snap(`Убрали из-за стола: ${g.name}`);S.people=S.people.filter(p=>p.id!==g.id);delete S.notes[g.id];S.items.forEach(i=>{i.who=i.who.filter(x=>x!==g.id);delete i.cnt[g.id]})}
   else S.people.push({id:g.id,name:g.name,paid:false});
   S.sample=false;all();}
  else if(b.dataset.gedit){editGrp=editGrp===b.dataset.gedit?null:b.dataset.gedit;renderDir();return}
@@ -662,24 +666,24 @@ $('dirBox').addEventListener('click',e=>{
   if(S.sample){S.people=[];S.items=[];S.notes={};S.sample=false}
   gr.ids.forEach(id=>{const g=DIR.guests.find(x=>x.id===id);if(g&&!S.people.some(p=>p.id===id))S.people.push({id:g.id,name:g.name,paid:false})});
   all();}
- else if(b.dataset.gdel){const id=b.dataset.gdel;snap(`${DIR.guests.find(g=>g.id===id)?.name||'Гость'} удалён из сохранённых`);DIR.guests=DIR.guests.filter(g=>g.id!==id);DIR.groups.forEach(gr=>gr.ids=gr.ids.filter(x=>x!==id));all();}
- else if(b.dataset.grpdel){snap('Группа удалена');DIR.groups=DIR.groups.filter(g=>g.id!==b.dataset.grpdel);all();}
+ else if(b.dataset.gdel){const id=b.dataset.gdel;snap(`${DIR.guests.find(g=>g.id===id)?.name||'Гость'} удалён из сохранённых`);kill(id);DIR.guests=DIR.guests.filter(g=>g.id!==id);DIR.fams.forEach(f=>{if(f.ids.includes(id)){f.ids=f.ids.filter(x=>x!==id);touch(f)}});kill(...DIR.fams.filter(f=>f.ids.length<2).map(f=>f.id));DIR.fams=DIR.fams.filter(f=>f.ids.length>1);DIR.groups.forEach(gr=>gr.ids=gr.ids.filter(x=>x!==id));all();}
+ else if(b.dataset.grpdel){snap('Группа удалена');kill(b.dataset.grpdel);DIR.groups=DIR.groups.filter(g=>g.id!==b.dataset.grpdel);all();}
 });
 $('famBtn').addEventListener('click',()=>{famOpen=!famOpen;famSel=new Set();renderFam()});
 $('famPick').addEventListener('click',e=>{const b=e.target.closest('[data-fsel]');if(!b)return;const id=b.dataset.fsel;famSel.has(id)?famSel.delete(id):famSel.add(id);renderFam()});
 $('famJoin').addEventListener('click',()=>{if(famSel.size<2)return;
- S.people.filter(p=>famSel.has(p.id)).forEach(p=>{if(!DIR.guests.some(g=>g.id===p.id))DIR.guests.push({id:p.id,name:p.name})});
- DIR.fams.forEach(f=>f.ids=f.ids.filter(id=>!famSel.has(id)));DIR.fams=DIR.fams.filter(f=>f.ids.length>1);
- DIR.fams.push({id:uid(),ids:S.people.map(p=>p.id).filter(id=>famSel.has(id))});famSel=new Set();S.sample=false;all()});
-$('famList').addEventListener('click',e=>{const b=e.target.closest('[data-funjoin]');if(!b)return;snap('Семья разъединена');DIR.fams=DIR.fams.filter(f=>f.id!==b.dataset.funjoin);all()});
+ S.people.filter(p=>famSel.has(p.id)).forEach(p=>{unkill(p.id);if(!DIR.guests.some(g=>g.id===p.id))DIR.guests.push({id:p.id,name:p.name})});
+ DIR.fams.forEach(f=>{if(f.ids.some(id=>famSel.has(id))){f.ids=f.ids.filter(id=>!famSel.has(id));touch(f)}});kill(...DIR.fams.filter(f=>f.ids.length<2).map(f=>f.id));DIR.fams=DIR.fams.filter(f=>f.ids.length>1);
+ DIR.fams.push({id:uid(),upd:Date.now(),ids:S.people.map(p=>p.id).filter(id=>famSel.has(id))});famSel=new Set();S.sample=false;all()});
+$('famList').addEventListener('click',e=>{const b=e.target.closest('[data-funjoin]');if(!b)return;snap('Семья разъединена');kill(b.dataset.funjoin);DIR.fams=DIR.fams.filter(f=>f.id!==b.dataset.funjoin);all()});
 $('grpBtn').addEventListener('click',()=>{const f=$('grpForm');f.hidden=!f.hidden;if(!f.hidden){$('grpName').value=$('grpName').value||`Группа, ${new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}`;$('grpName').focus();$('grpName').select()}});
 $('grpForm').addEventListener('submit',e=>{e.preventDefault();const name=$('grpName').value.trim();if(!name)return;
- S.people.forEach(p=>{if(!DIR.guests.some(g=>g.id===p.id)&&!guestByName(p.name))DIR.guests.push({id:p.id,name:p.name})});dedupeDir();
+ S.people.forEach(p=>{if(!DIR.guests.some(g=>g.id===p.id)&&!guestByName(p.name)){unkill(p.id);DIR.guests.push({id:p.id,name:p.name})}});dedupeDir();
  const ex=DIR.groups.find(g=>g.name.trim().toLowerCase()===name.toLowerCase());
- if(ex)ex.ids=S.people.map(p=>p.id);else DIR.groups.push({id:uid(),name,ids:S.people.map(p=>p.id)});
+ if(ex){ex.ids=S.people.map(p=>p.id);touch(ex)}else DIR.groups.push({id:uid(),upd:Date.now(),name,ids:S.people.map(p=>p.id)});
  $('grpForm').hidden=true;$('grpName').value='';$('grpBtn').textContent='Группа сохранена ✓';setTimeout(()=>$('grpBtn').textContent='Сохранить как группу',1800);all();});
 $('addP').addEventListener('submit',e=>{e.preventDefault();const n=$('pName').value.trim();if(!n)return;addPerson(n);$('pName').value='';S.sample=false;all();$('pName').focus()});
-$('people').addEventListener('click',e=>{const id=e.target.closest('[data-rm]')?.dataset.rm;if(!id)return;snap(`${S.people.find(p=>p.id===id)?.name||'Гость'} убран(а) из-за стола`);S.people=S.people.filter(p=>p.id!==id);delete S.notes[id];S.items.forEach(i=>{i.who=i.who.filter(x=>x!==id);delete i.cnt[id]});S.sample=false;all()});
+$('people').addEventListener('click',e=>{const id=e.target.closest('[data-rm]')?.dataset.rm;if(!id)return;snap(`Убрали из-за стола: ${S.people.find(p=>p.id===id)?.name||"гостя"}`);S.people=S.people.filter(p=>p.id!==id);delete S.notes[id];S.items.forEach(i=>{i.who=i.who.filter(x=>x!==id);delete i.cnt[id]});S.sample=false;all()});
 $('addI').addEventListener('submit',e=>{e.preventDefault();const n=$('iName').value.trim(),pr=num($('iPrice').value);if(!n&&!pr)return;S.items.push({id:uid(),name:n,price:pr,qty:1,mode:'unit',cnt:{},who:[]});$('iName').value='';$('iPrice').value='';S.sample=false;all();$('iName').focus()});
 $('items').addEventListener('input',e=>{const f=e.target.dataset.f,it=S.items.find(i=>i.id===e.target.closest('.item').dataset.id);if(!f||!it)return;it[f]=f==='name'?e.target.value:e.target.value.replace(',','.');upd()});
 $('items').addEventListener('click',e=>{
@@ -887,23 +891,27 @@ function dedupeDir(){
   keep.set(k,w);remap[l.id]=w.id;}
  if(!Object.keys(remap).length)return false;
  const R=id=>{while(remap[id])id=remap[id];return id};
- DIR.guests=[...keep.values()];
+ DIR.guests=[...keep.values()];kill(...Object.keys(remap));
  DIR.groups.forEach(gr=>gr.ids=[...new Set(gr.ids.map(R))]);(DIR.fams||[]).forEach(f=>f.ids=[...new Set(f.ids.map(R))]);
  const seen=new Set();S.people=S.people.filter(p=>{p.id=R(p.id);if(seen.has(p.id))return false;seen.add(p.id);return true});
  S.items.forEach(i=>{i.who=[...new Set((i.who||[]).map(R))];if(i.cnt){const c={};for(const[k,v]of Object.entries(i.cnt)){const r=R(k);c[r]=(c[r]||0)+v}i.cnt=c}});
  if(S.notes){const n={};for(const[k,v]of Object.entries(S.notes)){const r=R(k);n[r]=n[r]?n[r]+', '+v:v}S.notes=n}
  return true}
-function mergeDir(a,b){const g=new Map(),gr=new Map(),fm=new Map();[...(a?.fams||[]),...(b?.fams||[])].forEach(x=>{if(x&&x.id&&Array.isArray(x.ids)&&!fm.has(x.id))fm.set(x.id,x)});[...(a?.guests||[]),...(b?.guests||[])].forEach(x=>{if(x&&x.id&&!g.has(x.id))g.set(x.id,x)});[...(a?.groups||[]),...(b?.groups||[])].forEach(x=>{if(x&&x.id&&!gr.has(x.id))gr.set(x.id,x)});return {guests:[...g.values()],groups:[...gr.values()],fams:[...fm.values()]}}
+function mergeDir(a,b){
+ const del=[...new Set([...(a?.del||[]),...(b?.del||[])])].slice(-2000),ds=new Set(del);
+ const pick=key=>{const m=new Map();[...(a?.[key]||[]),...(b?.[key]||[])].forEach(x=>{if(!x||!x.id||ds.has(x.id))return;const o=m.get(x.id);if(!o||(x.upd||0)>(o.upd||0))m.set(x.id,x)});return [...m.values()]};
+ const guests=pick('guests'),gid=new Set(guests.map(g=>g.id));
+ return {guests,groups:pick('groups').map(g=>({...g,ids:g.ids.filter(id=>gid.has(id))})),fams:pick('fams').map(f=>({...f,ids:f.ids.filter(id=>gid.has(id))})).filter(f=>f.ids.length>1),del}}
 function applyServer(data,version,mergeLocal){
  const before=JSON.stringify(DIR);
  if(data&&data.S&&Array.isArray(data.S.people)){S=data.S;normS()}
  const sd=data&&data.D&&Array.isArray(data.D.guests)?data.D:{guests:[],groups:[]};
- DIR=mergeLocal?mergeDir(sd,DIR):sd;if(!Array.isArray(DIR.groups))DIR.groups=[];if(!Array.isArray(DIR.fams))DIR.fams=[];
+ DIR=mergeLocal?mergeDir(sd,DIR):sd;if(!Array.isArray(DIR.groups))DIR.groups=[];if(!Array.isArray(DIR.fams))DIR.fams=[];if(!Array.isArray(DIR.del))DIR.del=[];
  const deduped=dedupeDir();
  const sh=normH(data&&data.H),hk=h=>h.bills.map(b=>b.id+':'+b.upd).sort().join()+'|'+h.del.length;
  H=mergeLocal?mergeH(sh,H):mergeH(sh,{});
  ver=version;lsset(VKEY,String(ver));
- const changed=deduped||mergeLocal&&(JSON.stringify(DIR)!==JSON.stringify(mergeDir(sd,{guests:[],groups:[]}))||hk(H)!==hk(mergeH(sh,{})));
+ const changed=deduped||mergeLocal&&(JSON.stringify(DIR)!==JSON.stringify(mergeDir(sd,{}))||hk(H)!==hk(mergeH(sh,{})));
  dirty=false;lsset(DTKEY,null);saveLocal();renderAll();
  if(changed)syncDirty();else setSync('Сохранено в аккаунте');
 }
@@ -929,7 +937,7 @@ async function refreshMe(fresh){
 }
 function logoutLocal(note){
  token=null;ME=null;ver=0;dirty=false;[TKEY,VKEY,DTKEY,'splitbill-login','splitbill-admin','splitbill-photo'].forEach(k=>lsset(k,null));
- S=sample();normS();DIR={guests:[],groups:[],fams:[]};H=normH(null);saveLocal();renderAll();renderAcct();openCard(null);
+ S=sample();normS();DIR={guests:[],groups:[],fams:[],del:[]};H=normH(null);saveLocal();renderAll();renderAcct();openCard(null);
  if(note){openCard('loginCard');$('lgErr').textContent=note}
 }
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('lgErr').textContent='';
