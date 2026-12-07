@@ -143,12 +143,25 @@ form.row input{flex:1}form.row button{flex:none}
 .adm-new button{margin-top:8px}
 .au{border-top:1px dashed var(--line);padding:10px 0;display:grid;gap:6px}
 .au-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.au-top b{overflow-wrap:anywhere}.au-meta{font-size:13px;color:var(--mute)}
+.au-total{font-weight:700;margin:4px 0 10px}.au-top b{overflow-wrap:anywhere}.au-meta{font-size:13px;color:var(--mute)}
 .au-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
 .au-row input{width:84px;min-height:36px;padding:4px 8px;text-align:right}
 .au-row button{min-height:36px;padding:0 12px;font-size:14px}
 .au-row .danger{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
 .dirbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;margin-top:6px}
+#famBox{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}.famrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line);font-size:14px}.famrow:first-child{margin-top:12px}
+.gedit{margin-top:12px;padding:12px;border:1.5px solid var(--line);border-radius:14px}.gedit label{font-weight:500;display:block;margin-bottom:6px}.gedit .danger{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+.debts{margin:14px 0 6px;border:1.5px solid var(--line);border-radius:14px;padding:4px 12px}
+.debts h3{font-size:15px;margin:10px 0 4px}
+.drow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}.drow:first-of-type{border-top:0}
+.drow .dn{flex:1;font-weight:600;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.drow .da{font:700 15px/1.2 'JetBrains Mono',monospace;white-space:nowrap}.drow .da.minus{color:var(--ok)}
+.drow button{min-height:34px;padding:0 10px;font-size:13px}
+.hb{border-top:1px dashed var(--line);padding:12px 0;display:grid;gap:4px}
+.hb-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.hb-top b{overflow-wrap:anywhere}
+.hb-top span{font:700 15px/1.2 'JetBrains Mono',monospace;white-space:nowrap}
+.hb.cur{background:var(--acc2);margin:0 -12px;padding:12px;border-radius:12px;border-top:0}
+.hb .row button{min-height:36px;padding:0 14px;font-size:14px}.hb .danger{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
 #dirBox{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
 #dirQ{min-height:40px;padding:8px 10px;margin-bottom:10px}
 .dirsec{margin-bottom:10px}.dirlbl{font-size:12px;color:var(--mute);margin-bottom:6px}
@@ -171,6 +184,11 @@ form.row input{flex:1}form.row button{flex:none}
 .p .give{padding-left:39px}
 .who .chip[data-all]{padding:0 14px}
 .orig{font-size:12px;color:var(--mute);margin:-6px 0 8px;overflow-wrap:anywhere}
+.avs{display:inline-flex}.avs .av+.av{margin-left:-10px;box-shadow:0 0 0 2px var(--paper)}.drow .avs .av.sm{margin-right:0}.drow .avs{margin-right:6px}
+.p.fam .det .fmh{display:flex;justify-content:space-between;gap:10px;color:var(--ink);font-weight:600;margin-top:6px}
+.p.fam .det .fmh:first-child{margin-top:0}.p.fam .det .fmh b{font:600 13px/1.4 'JetBrains Mono',monospace}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;display:flex;align-items:center;gap:14px;background:#22141b;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 10px 30px -10px #000a;max-width:calc(100vw - 24px);font-size:15px}
+.toast button{background:none;color:var(--acc);font-weight:700;min-height:40px;padding:0 10px}
 .sample{font-size:13px;color:var(--mute);margin-top:10px}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -182,6 +200,7 @@ form.row input{flex:1}form.row button{flex:none}
  <div class="top">
   <button class="ghost" id="newBill">Новый счёт</button>
   <button class="ghost" id="newGroup">Новая группа</button>
+  <button class="ghost" id="histBtn">Счета</button>
  </div>
 </header>
 
@@ -200,6 +219,14 @@ form.row input{flex:1}form.row button{flex:none}
     <button type="button" class="danger" id="profOut">Выйти</button>
    </div>
    <input type="file" accept="image/*" id="meFile" hidden>
+  </section>
+
+  <section class="card" id="histCard" hidden>
+   <div class="cardhead"><h2>Счета</h2><button class="link" data-close="histCard">закрыть</button></div>
+   <p class="hint" style="margin:0 0 10px">Все счета сохраняются сами. Ниже — кто сколько должен за выбранный период, например за тур.</p>
+   <div class="chips" id="histPer"></div>
+   <div id="histDebts"></div>
+   <div id="histList"></div>
   </section>
 
   <section class="card" id="loginCard" hidden>
@@ -233,6 +260,7 @@ form.row input{flex:1}form.row button{flex:none}
    </form>
    <p class="err" id="admErr"></p>
    <div class="adm-new" id="admNew" hidden></div>
+   <div class="au-total" id="admTotal"></div>
    <div id="admUsers"></div>
    <p class="hint" id="admHint" style="margin:8px 0 0"></p>
   </section>
@@ -249,6 +277,13 @@ form.row input{flex:1}form.row button{flex:none}
    <div class="dirbar">
     <button class="link" id="dirBtn" type="button"></button>
     <button class="link" id="grpBtn" type="button">Сохранить как группу</button>
+    <button class="link" id="famBtn" type="button">Семьи и пары</button>
+   </div>
+   <div id="famBox" hidden>
+    <div class="dirlbl">Отметьте тех, кто платит вместе, и нажмите «Объединить». В счёте они будут одной строкой с общей суммой.</div>
+    <div class="chips who" id="famPick"></div>
+    <button class="pri" id="famJoin" type="button" style="margin-top:10px">Объединить</button>
+    <div id="famList"></div>
    </div>
    <form class="row" id="grpForm" hidden style="margin-top:8px">
     <input id="grpName" placeholder="Название группы" autocomplete="off" aria-label="Название группы">
@@ -256,7 +291,13 @@ form.row input{flex:1}form.row button{flex:none}
    </form>
    <div id="dirBox" hidden>
     <input id="dirQ" type="search" placeholder="Поиск по сохранённым" autocomplete="off" aria-label="Поиск по сохранённым гостям">
-    <div class="dirsec" id="dirGroupsWrap"><div class="dirlbl">Группы — нажмите, чтобы посадить всех за стол</div><div class="chips" id="dirGroups"></div></div>
+    <div class="dirsec" id="dirGroupsWrap"><div class="dirlbl" id="dirGroupsLbl">Группы — нажмите, чтобы посадить всех за стол</div><div class="chips" id="dirGroups"></div>
+     <div class="gedit" id="grpEdit" hidden>
+      <label for="geName">Название группы</label><input id="geName" autocomplete="off">
+      <div class="dirlbl" style="margin-top:10px">Кто в группе — нажмите, чтобы добавить или убрать · <span id="geCount"></span></div>
+      <div class="chips who" id="geGuests"></div>
+      <div class="row" style="margin-top:12px"><button class="pri" type="button" id="geDone">Готово</button><button class="danger" type="button" id="geDel">Удалить группу</button></div>
+     </div></div>
     <div class="dirsec"><div class="dirlbl">Гости — нажмите, чтобы добавить или убрать</div><div class="chips who" id="dirGuests"></div></div>
     <button class="link" id="dirEdit" type="button">Изменить список</button>
    </div>
@@ -320,6 +361,7 @@ form.row input{flex:1}form.row button{flex:none}
   <div class="sample" id="sampleNote">Здесь пример счёта, чтобы показать, как это работает. Нажмите «Новая группа», чтобы начать с нуля.</div>
  </section>
 </main>
+<div class="toast" id="toast" hidden role="status"><span id="toastT"></span><button type="button" id="toastUndo">Отменить</button></div>
 
 <script>
 {
@@ -347,16 +389,30 @@ if(!S||!Array.isArray(S.people))S=sample();
 const DKEY='splitbill-dir';
 let DIR;try{DIR=JSON.parse(localStorage.getItem(DKEY))}catch(e){}
 if(!DIR||!Array.isArray(DIR.guests))DIR={guests:[],groups:[]};
-if(!Array.isArray(DIR.groups))DIR.groups=[];
+if(!Array.isArray(DIR.groups))DIR.groups=[];if(!Array.isArray(DIR.fams))DIR.fams=[];
 function normS(){
-S.tipIn=S.tipIn||'';S.rate='';S.notes=S.notes||{};
+S.tipIn=S.tipIn||'';S.rate='';S.notes=S.notes||{};S.fg=S.fg||{};if(!S.id)S.id=uid();if(!S.at)S.at=new Date().toISOString();
 S.items.forEach(it=>{it.who=it.who||[];it.cnt=it.cnt||{};if(!it.mode)it.mode=(Math.round(num(it.qty))>1&&it.who.length)?'share':'unit'});
 }
 normS();
 const Q=it=>Math.max(1,Math.round(num(it.qty))||1);
 const isUnit=it=>Q(it)>1&&it.mode!=='share';
 const used=it=>Object.entries(it.cnt||{}).reduce((s,[id,n])=>s+(S.people.some(p=>p.id===id)?n:0),0);
-const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(DKEY,JSON.stringify(DIR))}catch(e){}};
+// ---- история счетов: каждый настоящий счёт (не пример, есть позиции) хранится по своему id ----
+const HKEY='splitbill-hist';
+let H;try{H=JSON.parse(localStorage.getItem(HKEY))}catch(e){}
+const normH=h=>({bills:Array.isArray(h?.bills)?h.bills.filter(b=>b&&b.id&&b.S&&Array.isArray(b.S.people)):[],del:Array.isArray(h?.del)?h.del:[]});
+H=normH(H);
+function archive(){
+ if(S.sample||!S.items.length||H.del.includes(S.id))return;
+ const b={id:S.id,at:S.at,upd:Date.now(),S:JSON.parse(JSON.stringify(S))};
+ const i=H.bills.findIndex(x=>x.id===S.id);if(i<0)H.bills.unshift(b);else H.bills[i]=b;
+ if(H.bills.length>300)H.bills.length=300;
+}
+function mergeH(a,b){a=normH(a);b=normH(b);const del=[...new Set([...a.del,...b.del])].slice(-500),m=new Map();
+ [...a.bills,...b.bills].forEach(x=>{if(del.includes(x.id))return;const o=m.get(x.id);if(!o||(x.upd||0)>(o.upd||0))m.set(x.id,x)});
+ return {bills:[...m.values()].sort((x,y)=>String(y.at).localeCompare(String(x.at))),del}}
+const saveLocal=()=>{archive();try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(DKEY,JSON.stringify(DIR));localStorage.setItem(HKEY,JSON.stringify(H))}catch(e){}};
 const save=()=>{saveLocal();syncDirty()};
 // ---- аккаунт и синхронизация ----
 const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -381,10 +437,10 @@ const $=id=>document.getElementById(id);
 const R=n=>{n=Math.round(n*100)/100+0;return 'R '+n.toLocaleString('ru-RU',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})};
 const D=n=>'$'+n.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
 
-function calc(){
- const per={};S.people.forEach(p=>per[p.id]={sub:0,lines:[]});
+function calc(s=S){
+ const per={};s.people.forEach(p=>per[p.id]={sub:0,lines:[]});
  let itemsSum=0,un=0,unNames=[],over=[];
- S.items.forEach(it=>{
+ s.items.forEach(it=>{
   const q=Q(it),pr=num(it.price),cost=pr*q,nm=it.name||'без названия';itemsSum+=cost;
   if(isUnit(it)){
    let u=0;
@@ -396,10 +452,16 @@ function calc(){
   if(!who.length){un+=cost;if(it.name||cost)unNames.push(nm);return}
   who.forEach(id=>{per[id].sub+=cost/who.length;per[id].lines.push({t:nm+(q>1?' ×'+q:'')+(who.length>1?` (1/${who.length})`:''),a:cost/who.length})});
  });
- const incl=S.tip==='in',tipAmt=incl?num(S.tipIn):itemsSum*S.tip/100;let total=0;
- S.people.forEach(p=>{const o=per[p.id];o.raw=o.sub+(itemsSum?tipAmt*o.sub/itemsSum:0);o.pay=Math.max(0,S.round?Math.ceil(o.raw/S.round-1e-9)*S.round:Math.round(o.raw*100)/100);total+=o.pay});
+ const incl=s.tip==='in',tipAmt=incl?num(s.tipIn):itemsSum*s.tip/100;let total=0;
+ s.people.forEach(p=>{const o=per[p.id];o.raw=o.sub+(itemsSum?tipAmt*o.sub/itemsSum:0);o.pay=Math.max(0,s.round?Math.ceil(o.raw/s.round-1e-9)*s.round:Math.round(o.raw*100)/100);total+=o.pay});
  return {per,itemsSum,un,unNames,over,incl,tipAmt,billTotal:itemsSum+tipAmt,total};
 }
+// ---- семьи и пары: платят одной строкой ----
+function famsOf(s=S){const ids=s.people.map(p=>p.id);
+ return (DIR.fams||[]).map(f=>({id:f.id,ids:ids.filter(id=>f.ids.includes(id))})).filter(f=>f.ids.length>1)}
+const famOf=(id,fs)=>fs.find(f=>f.ids.includes(id));
+const joinRu=a=>a.length>1?a.slice(0,-1).join(', ')+' и '+a[a.length-1]:a.join('');
+const famName=(f,s=S)=>joinRu(f.ids.map(id=>s.people.find(p=>p.id===id)).filter(Boolean).map(p=>String(p.name).trim().split(/\s+/)[0]));
 
 // ---- фото гостей ----
 const photoOf=id=>{const ph=DIR.guests.find(g=>g.id===id)?.photo;return typeof ph==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(ph)?ph:''};
@@ -414,7 +476,7 @@ function shortName(p){
  const same=S.people.filter(x=>x.id!==p.id&&String(x.name).trim().split(/\s+/)[0]===first);
  return same.length&&w[1]?`${first} ${w[1][0]}.`:first;
 }
-let dirOpen=false,dirEditing=false;
+let dirOpen=false,dirEditing=false,editGrp=null;
 function renderDir(){
  $('guestList').innerHTML=DIR.guests.filter(g=>!S.people.some(p=>p.id===g.id)).map(g=>`<option value="${esc(g.name)}">`).join('');
  const n=DIR.guests.length;
@@ -426,10 +488,29 @@ function renderDir(){
  const qv=$('dirQ').value.trim().toLowerCase();
  const groups=DIR.groups.filter(g=>!qv||g.name.toLowerCase().includes(qv));
  $('dirGroupsWrap').hidden=!DIR.groups.length;
- $('dirGroups').innerHTML=groups.map(g=>`<button class="chip dchip" type="button" ${dirEditing?`data-grpdel="${esc(g.id)}"`:`data-grp="${esc(g.id)}"`}>${esc(g.name)} · ${g.ids.length}${dirEditing?'<span class="x">×</span>':''}</button>`).join('')||'<span class="hint">Ничего не найдено</span>';
+ $('dirGroups').innerHTML=groups.map(g=>`<button class="chip dchip" type="button" ${dirEditing?`data-gedit="${esc(g.id)}" aria-pressed="${editGrp===g.id}"`:`data-grp="${esc(g.id)}"`}>${esc(g.name)} · ${g.ids.length}${dirEditing?'<span class="x">✎</span>':''}</button>`).join('')||'<span class="hint">Ничего не найдено</span>';
+ $('dirGroupsLbl').textContent=dirEditing?'Группы — нажмите, чтобы изменить':'Группы — нажмите, чтобы посадить всех за стол';
+ const eg=dirEditing&&DIR.groups.find(g=>g.id===editGrp);
+ $('grpEdit').hidden=!eg;
+ if(eg){if(document.activeElement!==$('geName'))$('geName').value=eg.name;
+  const lst=[...DIR.guests].sort((a,b)=>(eg.ids.includes(b.id)-eg.ids.includes(a.id))||a.name.localeCompare(b.name,'ru')).filter(g=>!qv||g.name.toLowerCase().includes(qv));
+  $('geGuests').innerHTML=lst.map(g=>`<button class="chip dchip" type="button" data-gm="${esc(g.id)}" aria-pressed="${eg.ids.includes(g.id)}">${av(g,'sm')}${esc(g.name)}</button>`).join('')||'<span class="hint">Ничего не найдено</span>';
+  $('geCount').textContent=`в группе: ${eg.ids.length}`}
  const guests=[...DIR.guests].filter(g=>!qv||g.name.toLowerCase().includes(qv)).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
  $('dirGuests').innerHTML=guests.map(g=>{const on=S.people.some(p=>p.id===g.id);return `<button class="chip dchip" type="button" ${dirEditing?`data-gdel="${esc(g.id)}"`:`data-g="${esc(g.id)}" aria-pressed="${on}"`}>${av(g,'sm')}${esc(g.name)}${dirEditing?'<span class="x">×</span>':''}</button>`}).join('')||'<span class="hint">Ничего не найдено</span>';
  $('dirEdit').textContent=dirEditing?'Готово':'Изменить список';
+}
+let famOpen=false,famSel=new Set();
+function renderFam(){
+ $('famBtn').hidden=S.people.length<2&&!famOpen;
+ $('famBtn').textContent=famOpen?'Скрыть семьи':'Семьи и пары'+(famsOf().length?` (${famsOf().length})`:'');
+ $('famBox').hidden=!famOpen;if(!famOpen)return;
+ famSel=new Set([...famSel].filter(id=>S.people.some(p=>p.id===id)));
+ const fs=famsOf();
+ $('famPick').innerHTML=S.people.map(p=>`<button class="chip" type="button" data-fsel="${esc(p.id)}" aria-pressed="${famSel.has(p.id)}">${av(p,'sm')}${esc(p.name)}${famOf(p.id,fs)?' ·':''}</button>`).join('');
+ $('famJoin').disabled=famSel.size<2;$('famJoin').textContent=famSel.size>1?`Объединить (${famSel.size})`:'Объединить';
+ const gname=id=>(S.people.find(p=>p.id===id)||DIR.guests.find(g=>g.id===id)||{name:'?'}).name;
+ $('famList').innerHTML=(DIR.fams||[]).map(f=>`<div class="famrow"><span>${esc(joinRu(f.ids.map(gname)))}</span><button class="link" type="button" data-funjoin="${esc(f.id)}">разъединить</button></div>`).join('');
 }
 function renderOrders(){
  const n=S.people.filter(p=>(S.notes[p.id]||'').trim()).length;
@@ -461,22 +542,44 @@ function renderSet(){
  $('rounds').innerHTML=ROUNDS.map(v=>`<button class="chip" data-round="${v}" aria-pressed="${S.round===v}">${v===1?'до целого':v?'R '+v:'без округления'}</button>`).join('');
  $('receipt').value=S.receipt;$('place').value=S.place;
 }
+function lines(p,o){return `${(S.notes[p.id]||'').trim()?`<span class="note">заказ: ${esc(S.notes[p.id].trim())}</span>`:''}${o.lines.length?o.lines.map(l=>`<span class="li"><span>${esc(l.t)}</span><b>${R(l.a)}</b></span>`).join('')+(o.raw-o.sub>0.004?`<span class="li x"><span>чаевые</span><b>${R(o.raw-o.sub)}</b></span>`:'')+(o.pay-o.raw>0.004?`<span class="li x"><span>округление</span><b>+${R(o.pay-o.raw)}</b></span>`:''):'<span class="li x"><span>ничего не отмечено</span></span>'}`}
 function renderRes(){
- const c=calc(),rate=num(S.rate);
+ const c=calc(),fs=famsOf();
  $('rPlace').textContent=S.place||'Счёт';
- $('rDate').textContent=new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+(c.incl?' · чаевые из чека':S.tip?` · чаевые ${S.tip}%`:'');
- $('list').innerHTML=S.people.map(p=>{const o=c.per[p.id];return `<div class="p">
+ $('rDate').textContent=new Date(S.at||Date.now()).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+(c.incl?' · чаевые из чека':S.tip?` · чаевые ${S.tip}%`:'');
+ const out=[];
+ S.people.forEach(p=>{const f=famOf(p.id,fs);
+  if(f){if(f.ids[0]!==p.id)return;
+   const ms=f.ids.map(id=>S.people.find(x=>x.id===id)),paid=ms.every(m=>m.paid),sum=ms.reduce((a,m)=>a+c.per[m.id].pay,0);
+   out.push(`<div class="p fam" data-fam="${esc(f.id)}">
+  <button class="box" data-fpaid="${esc(f.id)}" aria-pressed="${paid}" aria-label="${esc(famName(f))} отдали">${paid?'✓':''}</button>
+  <span class="nm"><span class="avs">${ms.map(m=>av(m,'bill')).join('')}</span><span>${esc(famName(f))}</span></span><span class="sum">${R(sum)}</span>
+  <span class="det wide">${ms.map(m=>`<span class="fmh"><span>${esc(m.name)}</span><b>${R(c.per[m.id].pay)}</b></span>${lines(m,c.per[m.id])}`).join('')}</span>
+  ${paid?`<div class="give"><label>отдали R <input class="gv" data-fgive="${esc(f.id)}" inputmode="decimal" value="${esc(S.fg[f.id]??'')}" aria-label="Сколько отдали ${esc(famName(f))}"></label><span class="bal" data-fbal="${esc(f.id)}"></span></div>`:''}</div>`);
+   return}
+  const o=c.per[p.id];
+  out.push(`<div class="p" data-pid="${esc(p.id)}">
   <button class="box" data-paid="${esc(p.id)}" aria-pressed="${p.paid}" aria-label="${esc(p.name)} отдал(а)">${p.paid?'✓':''}</button>
   <span class="nm">${av(p,'bill')}<span>${esc(p.name)}</span></span><span class="sum">${R(o.pay)}</span>
-  <span class="det${rate?'':' wide'}">${(S.notes[p.id]||'').trim()?`<span class="note">заказ: ${esc(S.notes[p.id].trim())}</span>`:''}${o.lines.length?o.lines.map(l=>`<span class="li"><span>${esc(l.t)}</span><b>${R(l.a)}</b></span>`).join('')+(o.raw-o.sub>0.004?`<span class="li x"><span>чаевые</span><b>${R(o.raw-o.sub)}</b></span>`:'')+(o.pay-o.raw>0.004?`<span class="li x"><span>округление</span><b>+${R(o.pay-o.raw)}</b></span>`:''):'ничего не отмечено'}</span>${rate?`<span class="usd">${D(o.pay/rate)}</span>`:''}
-  ${p.paid?`<div class="give"><label>отдал R <input class="gv" data-give="${esc(p.id)}" inputmode="decimal" value="${esc(p.given??'')}" aria-label="Сколько отдал ${esc(p.name)}"></label><span class="bal" data-bal="${esc(p.id)}"></span></div>`:''}</div>`}).join('');
+  <span class="det wide">${lines(p,o)}</span>
+  ${p.paid?`<div class="give"><label>отдал R <input class="gv" data-give="${esc(p.id)}" inputmode="decimal" value="${esc(p.given??'')}" aria-label="Сколько отдал ${esc(p.name)}"></label><span class="bal" data-bal="${esc(p.id)}"></span></div>`:''}</div>`)});
+ $('list').innerHTML=out.join('');
  renderSum(c);
 }
-const givenOf=(p,c)=>(p.given==null||String(p.given).trim()==='')?c.per[p.id].pay:num(p.given);
-const diffOf=(p,c)=>givenOf(p,c)-c.per[p.id].pay;
+function givenOf(p,c,s=S){
+ const f=famOf(p.id,famsOf(s)),v=f&&s.fg?s.fg[f.id]:null;
+ if(f&&v!=null&&String(v).trim()!=='')return p.id===f.ids[0]?num(v)-f.ids.slice(1).reduce((a,id)=>a+c.per[id].pay,0):c.per[p.id].pay;
+ return (p.given==null||String(p.given).trim()==='')?c.per[p.id].pay:num(p.given)}
+const diffOf=(p,c,s=S)=>givenOf(p,c,s)-c.per[p.id].pay;
+// кто сколько ещё должен по счёту (минус — должны ему сдачу)
+const owes=(p,c,s=S)=>c.per[p.id].pay-(p.paid?givenOf(p,c,s):0);
 function renderSum(c){
  c=c||calc();const rate=num(S.rate);
- document.querySelectorAll('#list .p').forEach((el,i)=>{const p=S.people[i];if(p)el.classList.toggle('done',!!p.paid&&diffOf(p,c)>-0.009)});
+ const fs=famsOf(),nameFor=p=>{const f=famOf(p.id,fs);return f&&f.ids[0]===p.id?famName(f):p.name};
+ document.querySelectorAll('#list .p[data-pid]').forEach(el=>{const p=S.people.find(x=>x.id===el.dataset.pid);if(p)el.classList.toggle('done',!!p.paid&&diffOf(p,c)>-0.009)});
+ document.querySelectorAll('#list .p[data-fam]').forEach(el=>{const f=fs.find(x=>x.id===el.dataset.fam);if(!f)return;const ms=f.ids.map(id=>S.people.find(x=>x.id===id));
+  const d=ms.reduce((a,m)=>a+diffOf(m,c),0);el.classList.toggle('done',ms.every(m=>m.paid)&&d>-0.009);
+  const b=el.querySelector('[data-fbal]');if(b){b.className='bal'+(d>0.009?' plus':d<-0.009?' minus':'');b.textContent=d>0.009?`сдача ${R(d)}`:d<-0.009?`не хватает ${R(-d)}`:'без сдачи'}});
  document.querySelectorAll('[data-bal]').forEach(el=>{const p=S.people.find(x=>x.id===el.dataset.bal);if(!p)return;const d=diffOf(p,c);
   el.className='bal'+(d>0.009?' plus':d<-0.009?' minus':'');el.textContent=d>0.009?`сдача ${R(d)}`:d<-0.009?`не хватает ${R(-d)}`:'без сдачи'});
  $('tSub').textContent=R(c.itemsSum);
@@ -489,12 +592,12 @@ function renderSum(c){
  let t=`Собрано ${R(got)} из ${R(c.total)}`+(c.total-c.billTotal>0.009&&!c.un?` · после округления останется ${R(c.total-c.billTotal)} сверху`:'');
  if(plus.length&&minus.length&&Math.abs(net)<0.01)t+=' · переплаты и недоплаты взаимно покрываются: кто-то заплатил за другого, сдача не нужна';
  else{
-  if(plus.length)t+=` · вернуть сдачу: ${plus.map(p=>p.name+' '+R(diffOf(p,c))).join(', ')}`;
+  if(plus.length)t+=` · вернуть сдачу: ${plus.map(p=>nameFor(p)+' '+R(diffOf(p,c))).join(', ')}`;
   if(plus.length&&minus.length)t+=net>0?` · в целом лишние ${R(net)}`:` · в целом не хватает ${R(-net)}`;
  }
  $('coll').textContent=t;
  const w=[];
- if(minus.length&&!(plus.length&&Math.abs(net)<0.01))w.push(`Недоплатили: ${minus.map(p=>p.name+' '+R(-diffOf(p,c))).join(', ')}.`);
+ if(minus.length&&!(plus.length&&Math.abs(net)<0.01))w.push(`Недоплатили: ${minus.map(p=>nameFor(p)+' '+R(-diffOf(p,c))).join(', ')}.`);
  if(c.un)w.push(`Ни на кого не отмечено: ${c.unNames.join(', ')} (${R(c.un)}). Эту сумму пока никто не платит.`);
  const rc=num(S.receipt);
  const exp=c.itemsSum+(c.incl?c.tipAmt:0);
@@ -504,12 +607,17 @@ function renderSum(c){
  $('warn').innerHTML=w.map(esc).join('<br><br>');
  $('sampleNote').style.display=S.sample?'':'none';
 }
-const renderAll=()=>{renderPeople();renderOrders();renderDir();renderItems();renderSet();renderRes()};
+const renderAll=()=>{renderHistBtn();renderPeople();renderFam();renderOrders();renderDir();renderItems();renderSet();renderRes()};
 const all=()=>{renderAll();save()};
 // «уже в чеке (12%)»: процент считаем из суммы чаевых и суммы позиций
 function tipLabel(){const b=$('tipInBtn');if(!b)return;const t=num(S.tipIn),base=calc().itemsSum;
  let pc='';if(S.tip==='in'&&t>0&&base>0){const v=t/base*100;pc=` (${v<10&&Math.abs(v-Math.round(v))>0.05?v.toFixed(1).replace('.',','):Math.round(v)}%)`}
  b.textContent='уже в чеке'+pc}
+// ---- «Отменить»: снимок перед удалением, плашка на 6 секунд ----
+let undoSnap=null,undoT=null;
+function toast(t,canUndo){$('toastT').textContent=t;$('toastUndo').hidden=!canUndo;$('toast').hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{$('toast').hidden=true;undoSnap=null},6000)}
+function snap(label){undoSnap={S:JSON.stringify(S),D:JSON.stringify(DIR),H:JSON.stringify(H)};toast(label,true)}
+$('toastUndo').addEventListener('click',()=>{if(!undoSnap)return;const u=undoSnap;undoSnap=null;S=JSON.parse(u.S);DIR=JSON.parse(u.D);H=JSON.parse(u.H);normS();$('toast').hidden=true;clearTimeout(undoT);all();if(!$('histCard').hidden)renderHist()});
 const upd=()=>{S.sample=false;tipLabel();renderRes();save()};
 
 const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
@@ -536,20 +644,34 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(!
 $('phFile').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(!f||!phTarget)return;try{await setPhoto(phTarget,f);S.sample=false;all()}catch(err){}phTarget=null});
 $('dirBtn').addEventListener('click',()=>{dirOpen=!dirOpen;dirEditing=false;renderDir();if(dirOpen)$('dirQ').focus()});
 $('dirQ').addEventListener('input',renderDir);
-$('dirEdit').addEventListener('click',()=>{dirEditing=!dirEditing;renderDir()});
+$('dirEdit').addEventListener('click',()=>{dirEditing=!dirEditing;editGrp=null;renderDir()});
+$('geName').addEventListener('input',e=>{const g=DIR.groups.find(x=>x.id===editGrp);if(!g)return;g.name=e.target.value;save();const ch=document.querySelector(`[data-gedit="${CSS.escape(g.id)}"]`);if(ch)ch.firstChild.textContent=`${g.name} · ${g.ids.length}`});
+$('geName').addEventListener('change',e=>{const g=DIR.groups.find(x=>x.id===editGrp);if(g&&!g.name.trim()){g.name='Группа';all()}});
+$('geGuests').addEventListener('click',e=>{const b=e.target.closest('[data-gm]');const g=DIR.groups.find(x=>x.id===editGrp);if(!b||!g)return;const id=b.dataset.gm;
+ g.ids=g.ids.includes(id)?g.ids.filter(x=>x!==id):[...g.ids,id];save();renderDir()});
+$('geDone').addEventListener('click',()=>{editGrp=null;renderDir()});
+$('geDel').addEventListener('click',()=>{const g=DIR.groups.find(x=>x.id===editGrp);if(!g)return;snap(`Группа «${g.name}» удалена`);DIR.groups=DIR.groups.filter(x=>x.id!==g.id);editGrp=null;all()});
 $('dirBox').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.g){const g=DIR.guests.find(x=>x.id===b.dataset.g);if(!g)return;
-  if(S.people.some(p=>p.id===g.id)){S.people=S.people.filter(p=>p.id!==g.id);delete S.notes[g.id];S.items.forEach(i=>{i.who=i.who.filter(x=>x!==g.id);delete i.cnt[g.id]})}
+  if(S.people.some(p=>p.id===g.id)){snap(`${g.name} убран(а) из-за стола`);S.people=S.people.filter(p=>p.id!==g.id);delete S.notes[g.id];S.items.forEach(i=>{i.who=i.who.filter(x=>x!==g.id);delete i.cnt[g.id]})}
   else S.people.push({id:g.id,name:g.name,paid:false});
   S.sample=false;all();}
+ else if(b.dataset.gedit){editGrp=editGrp===b.dataset.gedit?null:b.dataset.gedit;renderDir();return}
  else if(b.dataset.grp){const gr=DIR.groups.find(x=>x.id===b.dataset.grp);if(!gr)return;
   if(S.sample){S.people=[];S.items=[];S.notes={};S.sample=false}
   gr.ids.forEach(id=>{const g=DIR.guests.find(x=>x.id===id);if(g&&!S.people.some(p=>p.id===id))S.people.push({id:g.id,name:g.name,paid:false})});
   all();}
- else if(b.dataset.gdel){const id=b.dataset.gdel;DIR.guests=DIR.guests.filter(g=>g.id!==id);DIR.groups.forEach(gr=>gr.ids=gr.ids.filter(x=>x!==id));all();}
- else if(b.dataset.grpdel){DIR.groups=DIR.groups.filter(g=>g.id!==b.dataset.grpdel);all();}
+ else if(b.dataset.gdel){const id=b.dataset.gdel;snap(`${DIR.guests.find(g=>g.id===id)?.name||'Гость'} удалён из сохранённых`);DIR.guests=DIR.guests.filter(g=>g.id!==id);DIR.groups.forEach(gr=>gr.ids=gr.ids.filter(x=>x!==id));all();}
+ else if(b.dataset.grpdel){snap('Группа удалена');DIR.groups=DIR.groups.filter(g=>g.id!==b.dataset.grpdel);all();}
 });
+$('famBtn').addEventListener('click',()=>{famOpen=!famOpen;famSel=new Set();renderFam()});
+$('famPick').addEventListener('click',e=>{const b=e.target.closest('[data-fsel]');if(!b)return;const id=b.dataset.fsel;famSel.has(id)?famSel.delete(id):famSel.add(id);renderFam()});
+$('famJoin').addEventListener('click',()=>{if(famSel.size<2)return;
+ S.people.filter(p=>famSel.has(p.id)).forEach(p=>{if(!DIR.guests.some(g=>g.id===p.id))DIR.guests.push({id:p.id,name:p.name})});
+ DIR.fams.forEach(f=>f.ids=f.ids.filter(id=>!famSel.has(id)));DIR.fams=DIR.fams.filter(f=>f.ids.length>1);
+ DIR.fams.push({id:uid(),ids:S.people.map(p=>p.id).filter(id=>famSel.has(id))});famSel=new Set();S.sample=false;all()});
+$('famList').addEventListener('click',e=>{const b=e.target.closest('[data-funjoin]');if(!b)return;snap('Семья разъединена');DIR.fams=DIR.fams.filter(f=>f.id!==b.dataset.funjoin);all()});
 $('grpBtn').addEventListener('click',()=>{const f=$('grpForm');f.hidden=!f.hidden;if(!f.hidden){$('grpName').value=$('grpName').value||`Группа, ${new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}`;$('grpName').focus();$('grpName').select()}});
 $('grpForm').addEventListener('submit',e=>{e.preventDefault();const name=$('grpName').value.trim();if(!name)return;
  S.people.forEach(p=>{if(!DIR.guests.some(g=>g.id===p.id)&&!guestByName(p.name))DIR.guests.push({id:p.id,name:p.name})});dedupeDir();
@@ -557,12 +679,12 @@ $('grpForm').addEventListener('submit',e=>{e.preventDefault();const name=$('grpN
  if(ex)ex.ids=S.people.map(p=>p.id);else DIR.groups.push({id:uid(),name,ids:S.people.map(p=>p.id)});
  $('grpForm').hidden=true;$('grpName').value='';$('grpBtn').textContent='Группа сохранена ✓';setTimeout(()=>$('grpBtn').textContent='Сохранить как группу',1800);all();});
 $('addP').addEventListener('submit',e=>{e.preventDefault();const n=$('pName').value.trim();if(!n)return;addPerson(n);$('pName').value='';S.sample=false;all();$('pName').focus()});
-$('people').addEventListener('click',e=>{const id=e.target.closest('[data-rm]')?.dataset.rm;if(!id)return;S.people=S.people.filter(p=>p.id!==id);delete S.notes[id];S.items.forEach(i=>{i.who=i.who.filter(x=>x!==id);delete i.cnt[id]});S.sample=false;all()});
+$('people').addEventListener('click',e=>{const id=e.target.closest('[data-rm]')?.dataset.rm;if(!id)return;snap(`${S.people.find(p=>p.id===id)?.name||'Гость'} убран(а) из-за стола`);S.people=S.people.filter(p=>p.id!==id);delete S.notes[id];S.items.forEach(i=>{i.who=i.who.filter(x=>x!==id);delete i.cnt[id]});S.sample=false;all()});
 $('addI').addEventListener('submit',e=>{e.preventDefault();const n=$('iName').value.trim(),pr=num($('iPrice').value);if(!n&&!pr)return;S.items.push({id:uid(),name:n,price:pr,qty:1,mode:'unit',cnt:{},who:[]});$('iName').value='';$('iPrice').value='';S.sample=false;all();$('iName').focus()});
 $('items').addEventListener('input',e=>{const f=e.target.dataset.f,it=S.items.find(i=>i.id===e.target.closest('.item').dataset.id);if(!f||!it)return;it[f]=f==='name'?e.target.value:e.target.value.replace(',','.');upd()});
 $('items').addEventListener('click',e=>{
  const box=e.target.closest('.item');if(!box)return;const it=S.items.find(i=>i.id===box.dataset.id);
- if(e.target.closest('[data-del]'))S.items=S.items.filter(i=>i!==it);
+ if(e.target.closest('[data-del]')){snap(`Удалено: ${it.name||'позиция'}`);S.items=S.items.filter(i=>i!==it)}
  else if(e.target.closest('[data-all]'))it.who=S.people.map(p=>p.id);
  else if(e.target.closest('[data-mode]'))it.mode=isUnit(it)?'share':'unit';
  else{const t=e.target.closest('[data-tog]');if(!t)return;const id=t.dataset.tog;
@@ -573,15 +695,79 @@ $('items').addEventListener('change',e=>{if(e.target.dataset.f==='qty')all()});
 $('tips').addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(!b)return;S.tip=b.dataset.tip==='in'?'in':+b.dataset.tip;S.sample=false;all();if(S.tip==='in'&&!S.tipIn)$('tipIn').focus()});
 $('rounds').addEventListener('click',e=>{const b=e.target.closest('[data-round]');if(!b)return;S.round=+b.dataset.round;S.sample=false;all()});
 ['receipt','place','tipIn'].forEach(k=>$(k).addEventListener('input',e=>{S[k]=e.target.value;if(k==='tipIn')tipLabel();upd()}));
-$('list').addEventListener('click',e=>{const id=e.target.closest('[data-paid]')?.dataset.paid;const p=S.people.find(x=>x.id===id);if(!p)return;p.paid=!p.paid;p.given=p.paid?String(calc().per[p.id].pay):'';upd()});
-$('list').addEventListener('input',e=>{const id=e.target.dataset.give;const p=S.people.find(x=>x.id===id);if(!p)return;p.given=e.target.value.replace(',','.');renderSum();save()});
-$('list').addEventListener('focusin',e=>{if(e.target.dataset.give)e.target.select()});
-$('newBill').addEventListener('click',()=>{S.items=[];S.notes={};S.receipt='';S.tipIn='';if(S.tip==='in')S.tip=10;S.place='';S.people.forEach(p=>{p.paid=false;p.given=''});S.sample=false;all()});
-$('newGroup').addEventListener('click',()=>{S={sample:false,place:'',tipIn:'',tip:S.tip==='in'?10:S.tip,rate:S.rate,round:S.round,receipt:'',people:[],items:[],notes:{}};all();$('pName').focus()});
+$('list').addEventListener('click',e=>{
+ const fb=e.target.closest('[data-fpaid]');
+ if(fb){const f=famsOf().find(x=>x.id===fb.dataset.fpaid);if(!f)return;const ms=f.ids.map(id=>S.people.find(x=>x.id===id)),c=calc(),on=!ms.every(m=>m.paid);
+  ms.forEach(m=>{m.paid=on;m.given=''});if(on)S.fg[f.id]=String(Math.round(ms.reduce((a,m)=>a+c.per[m.id].pay,0)*100)/100);else delete S.fg[f.id];upd();return}
+ const id=e.target.closest('[data-paid]')?.dataset.paid;const p=S.people.find(x=>x.id===id);if(!p)return;p.paid=!p.paid;p.given=p.paid?String(calc().per[p.id].pay):'';upd()});
+$('list').addEventListener('input',e=>{const fid=e.target.dataset.fgive;if(fid){S.fg[fid]=e.target.value.replace(',','.');renderSum();save();return}
+ const id=e.target.dataset.give;const p=S.people.find(x=>x.id===id);if(!p)return;p.given=e.target.value.replace(',','.');renderSum();save()});
+$('list').addEventListener('focusin',e=>{if(e.target.dataset.give||e.target.dataset.fgive)e.target.select()});
+// Новый счёт: прошлый уже лежит в истории (сохраняется на каждом изменении), у нового свой id
+function freshBill(keepPeople){
+ const had=!S.sample&&S.items.length;saveLocal();
+ S={sample:false,id:uid(),at:new Date().toISOString(),place:'',tipIn:'',tip:S.tip==='in'?10:S.tip,rate:'',round:S.round,receipt:'',
+  people:keepPeople&&!S.sample?S.people.map(p=>({id:p.id,name:p.name,paid:false,given:''})):[],items:[],notes:{},fg:{}};
+ $('scanMsg').textContent='Позиции из фото добавятся в список. Потом останется отметить, кто что ел.';
+ all();if(had)toast('Прошлый счёт сохранён в «Счета»',false);
+}
+$('newBill').addEventListener('click',()=>freshBill(true));
+$('newGroup').addEventListener('click',()=>{freshBill(false);$('pName').focus()});
+// ---- история счетов и долги за период ----
+let histDays=+ls('splitbill-hdays')||14;
+const PERIODS=[[7,'7 дней'],[14,'14 дней'],[30,'30 дней'],[0,'все']];
+const inPeriod=b=>!histDays||Date.now()-new Date(b.at).getTime()<=histDays*864e5;
+const billOf=b=>b.id===S.id?S:b.S;
+function renderHistBtn(){$('histBtn').textContent=H.bills.length?`Счета (${H.bills.length})`:'Счета'}
+function renderHist(){
+ $('histPer').innerHTML=PERIODS.map(([d,t])=>`<button class="chip" type="button" data-hper="${d}" aria-pressed="${histDays===d}">${t}</button>`).join('');
+ const bills=H.bills.filter(inPeriod);
+ // долги по людям, потом склеиваем семьи
+ const per=new Map();
+ bills.forEach(b=>{const s=billOf(b),c=calc(s);s.people.forEach(p=>{const o=per.get(p.id)||{id:p.id,name:p.name,owe:0};o.owe+=owes(p,c,s);per.set(p.id,o)})});
+ const units=[],seen=new Set();
+ per.forEach(o=>{if(seen.has(o.id))return;const f=(DIR.fams||[]).find(f=>f.ids.includes(o.id));
+  const ids=f?f.ids.filter(id=>per.has(id)):[o.id];ids.forEach(id=>seen.add(id));
+  units.push({ids,name:ids.length>1?joinRu(ids.map(id=>String(per.get(id).name).trim().split(/\s+/)[0])):o.name,owe:ids.reduce((a,id)=>a+per.get(id).owe,0)})});
+ const dueU=units.filter(u=>Math.abs(u.owe)>0.5).sort((a,b)=>b.owe-a.owe);
+ const dueSum=dueU.filter(u=>u.owe>0).reduce((a,u)=>a+u.owe,0);
+ $('histDebts').innerHTML=!bills.length?'':`<div class="debts"><h3>${dueU.length?`Не собрано ${R(dueSum)}`:'Все рассчитались ✓'}</h3>${dueU.map(u=>{
+  const ps=u.ids.map(id=>({id,name:per.get(id).name}));
+  return `<div class="drow"><span class="dn">${u.ids.length>1?`<span class="avs">${ps.map(p=>av(p,'sm')).join('')}</span>`:av(ps[0],'sm')}${esc(u.name)}</span><span class="da${u.owe<0?' minus':''}">${u.owe<0?'сдача ':''}${R(Math.abs(u.owe))}</span><button type="button" data-hsettle="${esc(u.ids.join(','))}">рассчитались</button></div>`}).join('')}</div>`;
+ $('histList').innerHTML=bills.length?bills.map(b=>{const s=billOf(b),c=calc(s),cur=b.id===S.id;
+  const left=s.people.reduce((a,p)=>a+Math.max(0,owes(p,c,s)),0);
+  const d=new Date(b.at).toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+  return `<div class="hb${cur?' cur':''}"><div class="hb-top"><b>${esc(s.place||'Без названия')}</b><span>${R(c.billTotal)}</span></div>
+  <div class="hint" style="margin:0">${d} · ${s.people.length} чел. · ${left>0.5?`не собрано ${R(left)}`:'все рассчитались'}${cur?' · открыт сейчас':''}</div>
+  <div class="row">${cur?'':`<button type="button" data-hopen="${esc(b.id)}">Открыть</button>`}<button type="button" class="danger" data-hdel="${esc(b.id)}">Удалить</button></div></div>`}).join('')
+  :`<p class="hint">${H.bills.length?'За этот период счетов нет.':'Здесь появятся счета. Счёт сохраняется сам, как только в нём есть позиции.'}</p>`;
+}
+$('histBtn').addEventListener('click',()=>{if($('histCard').hidden){renderHist();openCard('histCard')}else $('histCard').hidden=true});
+$('histCard').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.hper!=null){histDays=+b.dataset.hper;lsset('splitbill-hdays',String(histDays));renderHist();return}
+ if(b.dataset.hopen){const h=H.bills.find(x=>x.id===b.dataset.hopen);if(!h)return;saveLocal();S=JSON.parse(JSON.stringify(h.S));normS();
+  all();$('histCard').hidden=true;scrollTo({top:0,behavior:'smooth'});toast(`Открыт счёт «${S.place||'Без названия'}»`,false);return}
+ if(b.dataset.hdel){const id=b.dataset.hdel,h=H.bills.find(x=>x.id===id);if(!h)return;snap(`Счёт «${billOf(h).place||'Без названия'}» удалён`);
+  H.bills=H.bills.filter(x=>x.id!==id);H.del.push(id);
+  if(id===S.id){S={sample:false,id:uid(),at:new Date().toISOString(),place:'',tipIn:'',tip:S.tip==='in'?10:S.tip,rate:'',round:S.round,receipt:'',people:S.people.map(p=>({id:p.id,name:p.name,paid:false,given:''})),items:[],notes:{},fg:{}}}
+  all();renderHist();return}
+ if(b.dataset.hsettle){const ids=b.dataset.hsettle.split(',');snap('Отмечено: рассчитались');
+  H.bills.filter(inPeriod).forEach(h=>{const s=billOf(h);let ch=false;
+   s.people.forEach(p=>{if(ids.includes(p.id)&&(!p.paid||Math.abs(owes(p,calc(s),s))>0.009)){p.paid=true;p.given='';ch=true}});
+   famsOf(s).forEach(f=>{if(f.ids.some(id=>ids.includes(id))&&s.fg&&s.fg[f.id]!=null){delete s.fg[f.id];ch=true}});
+   if(ch)h.upd=Date.now()});
+  all();renderHist()}
+});
 $('copy').addEventListener('click',async e=>{
  const c=calc(),rate=num(S.rate);
  const lines=[`${S.place||'Обед'}, ${new Date().toLocaleDateString('ru-RU')}`,''];
- S.people.forEach(p=>{const o=c.per[p.id];const d=p.paid?diffOf(p,c):0;lines.push(`${p.name} — ${R(o.pay)}${rate?` (${D(o.pay/rate)})`:''}${p.paid?' ✓':''}${d>0.009?`, отдал ${R(givenOf(p,c))}, сдача ${R(d)}`:d<-0.009?`, отдал ${R(givenOf(p,c))}, не хватает ${R(-d)}`:''}`);o.lines.forEach(l=>lines.push(`   • ${l.t} — ${R(l.a)}`));if(o.raw-o.sub>0.004)lines.push(`   • чаевые — ${R(o.raw-o.sub)}`);lines.push('')});
+ const fs=famsOf();
+ S.people.forEach(p=>{const f=famOf(p.id,fs);if(f&&f.ids[0]!==p.id)return;
+  if(f){const ms=f.ids.map(id=>S.people.find(x=>x.id===id)),sum=ms.reduce((a,m)=>a+c.per[m.id].pay,0),paid=ms.every(m=>m.paid),d=paid?ms.reduce((a,m)=>a+diffOf(m,c),0):0;
+   lines.push(`${famName(f)} — ${R(sum)}${paid?' ✓':''}${d>0.009?`, сдача ${R(d)}`:d<-0.009?`, не хватает ${R(-d)}`:''}`);
+   ms.forEach(m=>{const o=c.per[m.id];lines.push(`   ${m.name} — ${R(o.pay)}`);o.lines.forEach(l=>lines.push(`      • ${l.t} — ${R(l.a)}`));if(o.raw-o.sub>0.004)lines.push(`      • чаевые — ${R(o.raw-o.sub)}`)});
+   lines.push('');return}
+  const o=c.per[p.id];const d=p.paid?diffOf(p,c):0;lines.push(`${p.name} — ${R(o.pay)}${rate?` (${D(o.pay/rate)})`:''}${p.paid?' ✓':''}${d>0.009?`, отдал ${R(givenOf(p,c))}, сдача ${R(d)}`:d<-0.009?`, отдал ${R(givenOf(p,c))}, не хватает ${R(-d)}`:''}`);o.lines.forEach(l=>lines.push(`   • ${l.t} — ${R(l.a)}`));if(o.raw-o.sub>0.004)lines.push(`   • чаевые — ${R(o.raw-o.sub)}`);lines.push('')});
  lines.push(`Итого ${R(c.billTotal)}, чаевые ${c.incl?'из чека':S.tip+'%'} включены`);
  const btn=e.currentTarget,old=btn.textContent;
  try{await navigator.clipboard.writeText(lines.join('\n'));btn.textContent='Скопировано'}catch(err){btn.textContent='Не вышло, выделите текст вручную'}
@@ -667,7 +853,7 @@ async function api(path,opt={}){
  if(r.status===401&&token&&path!=='/auth/login'&&path!=='/auth/password')logoutLocal('Сессия закончилась, войдите снова');
  return {ok:r.ok,status:r.status,j};
 }
-function openCard(id){['profCard','loginCard','pwCard','adminCard'].forEach(c=>$(c).hidden=c!==id);if(id){$(id).scrollIntoView({behavior:'smooth',block:'start'});const f=$(id).querySelector('input');if(f)setTimeout(()=>f.focus(),300)}}
+function openCard(id){['profCard','loginCard','pwCard','adminCard','histCard'].forEach(c=>$(c).hidden=c!==id);if(id){$(id).scrollIntoView({behavior:'smooth',block:'start'});const f=$(id).querySelector('input');if(f)setTimeout(()=>f.focus(),300)}}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).hidden=true));
 const meAv=()=>{const ph=ME&&ME.photo&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(ME.photo)?ME.photo:'';const n=ME?ME.login:'';return ph?`<img class="av" src="${ph}" alt="">`:`<span class="av ini">${esc(initials(n))}</span>`};
 function renderAcct(){
@@ -702,27 +888,29 @@ function dedupeDir(){
  if(!Object.keys(remap).length)return false;
  const R=id=>{while(remap[id])id=remap[id];return id};
  DIR.guests=[...keep.values()];
- DIR.groups.forEach(gr=>gr.ids=[...new Set(gr.ids.map(R))]);
+ DIR.groups.forEach(gr=>gr.ids=[...new Set(gr.ids.map(R))]);(DIR.fams||[]).forEach(f=>f.ids=[...new Set(f.ids.map(R))]);
  const seen=new Set();S.people=S.people.filter(p=>{p.id=R(p.id);if(seen.has(p.id))return false;seen.add(p.id);return true});
  S.items.forEach(i=>{i.who=[...new Set((i.who||[]).map(R))];if(i.cnt){const c={};for(const[k,v]of Object.entries(i.cnt)){const r=R(k);c[r]=(c[r]||0)+v}i.cnt=c}});
  if(S.notes){const n={};for(const[k,v]of Object.entries(S.notes)){const r=R(k);n[r]=n[r]?n[r]+', '+v:v}S.notes=n}
  return true}
-function mergeDir(a,b){const g=new Map(),gr=new Map();[...(a?.guests||[]),...(b?.guests||[])].forEach(x=>{if(x&&x.id&&!g.has(x.id))g.set(x.id,x)});[...(a?.groups||[]),...(b?.groups||[])].forEach(x=>{if(x&&x.id&&!gr.has(x.id))gr.set(x.id,x)});return {guests:[...g.values()],groups:[...gr.values()]}}
+function mergeDir(a,b){const g=new Map(),gr=new Map(),fm=new Map();[...(a?.fams||[]),...(b?.fams||[])].forEach(x=>{if(x&&x.id&&Array.isArray(x.ids)&&!fm.has(x.id))fm.set(x.id,x)});[...(a?.guests||[]),...(b?.guests||[])].forEach(x=>{if(x&&x.id&&!g.has(x.id))g.set(x.id,x)});[...(a?.groups||[]),...(b?.groups||[])].forEach(x=>{if(x&&x.id&&!gr.has(x.id))gr.set(x.id,x)});return {guests:[...g.values()],groups:[...gr.values()],fams:[...fm.values()]}}
 function applyServer(data,version,mergeLocal){
  const before=JSON.stringify(DIR);
  if(data&&data.S&&Array.isArray(data.S.people)){S=data.S;normS()}
  const sd=data&&data.D&&Array.isArray(data.D.guests)?data.D:{guests:[],groups:[]};
- DIR=mergeLocal?mergeDir(sd,DIR):sd;if(!Array.isArray(DIR.groups))DIR.groups=[];
+ DIR=mergeLocal?mergeDir(sd,DIR):sd;if(!Array.isArray(DIR.groups))DIR.groups=[];if(!Array.isArray(DIR.fams))DIR.fams=[];
  const deduped=dedupeDir();
+ const sh=normH(data&&data.H),hk=h=>h.bills.map(b=>b.id+':'+b.upd).sort().join()+'|'+h.del.length;
+ H=mergeLocal?mergeH(sh,H):mergeH(sh,{});
  ver=version;lsset(VKEY,String(ver));
- const changed=deduped||mergeLocal&&JSON.stringify(DIR)!==JSON.stringify(mergeDir(sd,{guests:[],groups:[]}));
+ const changed=deduped||mergeLocal&&(JSON.stringify(DIR)!==JSON.stringify(mergeDir(sd,{guests:[],groups:[]}))||hk(H)!==hk(mergeH(sh,{})));
  dirty=false;lsset(DTKEY,null);saveLocal();renderAll();
  if(changed)syncDirty();else setSync('Сохранено в аккаунте');
 }
 async function push(){
  if(!token||!dirty)return;clearTimeout(pushT);
  try{
-  const {ok,status,j}=await api('/data',{method:'PUT',body:JSON.stringify({version:ver,data:{v:1,S,D:DIR}})});
+  const {ok,status,j}=await api('/data',{method:'PUT',body:JSON.stringify({version:ver,data:{v:1,S,D:DIR,H}})});
   if(ok){ver=j.version;lsset(VKEY,String(ver));dirty=false;lsset(DTKEY,null);setSync('Сохранено в аккаунте')}
   else if(status===409)applyServer(j.data,j.version,true);
   else if(status!==401)setSync('Не сохранилось: '+(j.error||status));
@@ -741,7 +929,7 @@ async function refreshMe(fresh){
 }
 function logoutLocal(note){
  token=null;ME=null;ver=0;dirty=false;[TKEY,VKEY,DTKEY,'splitbill-login','splitbill-admin','splitbill-photo'].forEach(k=>lsset(k,null));
- S=sample();normS();DIR={guests:[],groups:[]};saveLocal();renderAll();renderAcct();openCard(null);
+ S=sample();normS();DIR={guests:[],groups:[],fams:[]};H=normH(null);saveLocal();renderAll();renderAcct();openCard(null);
  if(note){openCard('loginCard');$('lgErr').textContent=note}
 }
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('lgErr').textContent='';
@@ -770,6 +958,9 @@ function showCreds(login,pw,title){
  $('admNew').append(b);
 }
 let admUsers=[],admDef=10,admConfirm=null;
+const admMonth=new Date().toLocaleDateString('ru-RU',{month:'long'});
+const plural=(n,a,b,c)=>{n=Math.abs(n)%100;const d=n%10;return n>10&&n<20?c:d===1?a:d>=2&&d<=4?b:c};
+const usd=v=>'$'+(Number(v)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 async function loadUsers(){
  $('admErr').textContent='';
  try{const {ok,j}=await api('/admin/users');if(!ok){$('admErr').textContent=j.error||'Не получилось загрузить';return}
@@ -781,11 +972,14 @@ function renderUsers(){
  $('admUsers').innerHTML=admUsers.map(u=>`<div class="au" data-u="${u.id}">
   <div class="au-top"><span>${u.photo&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u.photo)?`<img class="av" src="${u.photo}" alt="">`:`<span class="av ini">${esc(initials(u.login))}</span>`}<b>${esc(u.login)}</b></span><span class="au-meta">${u.is_admin?'администратор':ago(u.last_seen)}</span></div>
   <div class="au-meta">Сканов сегодня: ${u.scans_today}${u.is_admin?' · без лимита':` из ${u.scan_limit??admDef}`}</div>
+  <div class="au-meta">За ${admMonth}: ${u.scans_month??0} ${plural(u.scans_month??0,'скан','скана','сканов')} · ≈ ${usd(u.cost_month)}</div>
   ${u.is_admin?'':`<div class="au-row"><label>Лимит в день <input type="number" inputmode="numeric" min="0" max="1000" data-lim value="${u.scan_limit??''}" placeholder="${admDef}"></label>
    <button type="button" data-reset>Новый пароль</button>
    <button type="button" class="danger" data-del>${admConfirm===u.id?'Точно удалить?':'Удалить'}</button></div>`}
  </div>`).join('');
- $('admHint').textContent=`Пустой лимит — по умолчанию (${admDef} в день). 0 — сканирование выключено.`;
+ const tm=admUsers.reduce((a,u)=>a+(u.scans_month||0),0),tc=admUsers.reduce((a,u)=>a+(u.cost_month||0),0);
+ $('admTotal').textContent=`Всего за ${admMonth}: ${tm} ${plural(tm,'скан','скана','сканов')} · ≈ ${usd(tc)}`;
+ $('admHint').textContent=`Пустой лимит — по умолчанию (${admDef} в день). 0 — сканирование выключено. Стоимость примерная, по тарифу модели; считается со сканов после 7 декабря.`;
 }
 $('admGen').addEventListener('click',()=>{$('admPass').value=genPw()});
 $('admAdd').addEventListener('submit',async e=>{e.preventDefault();$('admErr').textContent='';
