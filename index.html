@@ -33,6 +33,7 @@ body.locked main{grid-template-columns:minmax(0,520px);justify-content:center}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 button,label,.chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 html{background-color:var(--band)}
+#sbar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--band);z-index:9999;pointer-events:none}
 body{margin:0;min-height:100vh;background:linear-gradient(var(--bg),var(--bg));background-color:transparent;color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
 header{background:var(--band);color:#fff;padding:max(22px,calc(env(safe-area-inset-top) + 30px)) max(5vw,16px,env(safe-area-inset-right)) 64px max(5vw,16px,env(safe-area-inset-left))}
 body{padding-bottom:env(safe-area-inset-bottom)}
@@ -175,6 +176,7 @@ form.row input{flex:1}form.row button{flex:none}
 </style>
 </head>
 <body>
+<div id="sbar" aria-hidden="true"></div>
 <header>
  <div class="hrow"><h1>Делим счёт</h1><button type="button" class="upill" id="upill" hidden aria-label="Профиль"></button></div>
  <p>Отметьте, кто что заказал. Чаевые делятся пропорционально заказу, а внизу видно, кто уже отдал деньги.</p>
@@ -367,7 +369,8 @@ let token=ls(TKEY),ver=+ls(VKEY)||0,dirty=ls(DTKEY)==='1',ME=null,pushT=null,syn
 function syncDirty(){if(!token)return;dirty=true;lsset(DTKEY,'1');clearTimeout(pushT);pushT=setTimeout(push,1200);setSync('Сохраняю…')}
 function setSync(t){syncText=t;const el=document.getElementById('syncSt');if(el)el.textContent=t}
 // Справочник гостей: каждый, кого сажаем за стол, попадает в справочник
-const guestByName=n=>{const k=String(n).trim().toLowerCase();return DIR.guests.find(g=>g.name.trim().toLowerCase()===k)};
+const nameKey=n=>String(n||'').trim().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ');
+const guestByName=n=>{const k=nameKey(n);return DIR.guests.find(g=>nameKey(g.name)===k)};
 function addPerson(name){
  name=String(name).trim();if(!name)return false;
  let g=guestByName(name);if(!g){g={id:uid(),name};DIR.guests.push(g)}
@@ -375,6 +378,7 @@ function addPerson(name){
  S.people.push({id:g.id,name:g.name,paid:false});return true;
 }
 if(!S.sample)S.people.forEach(p=>{if(!DIR.guests.some(g=>g.id===p.id)&&!guestByName(p.name))DIR.guests.push({id:p.id,name:p.name})});
+setTimeout(()=>{if(dedupeDir()){save();renderAll()}},0);
 const $=id=>document.getElementById(id);
 
 const R=n=>{n=Math.round(n*100)/100+0;return 'R '+n.toLocaleString('ru-RU',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})};
@@ -544,7 +548,7 @@ $('dirBox').addEventListener('click',e=>{
 });
 $('grpBtn').addEventListener('click',()=>{const f=$('grpForm');f.hidden=!f.hidden;if(!f.hidden){$('grpName').value=$('grpName').value||`Группа, ${new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}`;$('grpName').focus();$('grpName').select()}});
 $('grpForm').addEventListener('submit',e=>{e.preventDefault();const name=$('grpName').value.trim();if(!name)return;
- S.people.forEach(p=>{if(!DIR.guests.some(g=>g.id===p.id))DIR.guests.push({id:p.id,name:p.name})});
+ S.people.forEach(p=>{if(!DIR.guests.some(g=>g.id===p.id)&&!guestByName(p.name))DIR.guests.push({id:p.id,name:p.name})});dedupeDir();
  const ex=DIR.groups.find(g=>g.name.trim().toLowerCase()===name.toLowerCase());
  if(ex)ex.ids=S.people.map(p=>p.id);else DIR.groups.push({id:uid(),name,ids:S.people.map(p=>p.id)});
  $('grpForm').hidden=true;$('grpName').value='';$('grpBtn').textContent='Группа сохранена ✓';setTimeout(()=>$('grpBtn').textContent='Сохранить как группу',1800);all();});
@@ -682,14 +686,31 @@ $('meFile').addEventListener('change',async e=>{const f=e.target.files?.[0];e.ta
   if(ok){ME.photo=ph;lsset('splitbill-photo',ph);renderAcct()}else setSync(j.error||'Фото не сохранилось')}catch(err){setSync('Фото не сохранилось')}
 });
 
+// Дубли в справочнике: одно имя = один гость (ид на разных устройствах могли разойтись)
+function dedupeDir(){
+ const inBill=new Set((S.people||[]).map(p=>p.id)),keep=new Map(),remap={};
+ for(const g of DIR.guests){const k=nameKey(g.name);const o=keep.get(k);
+  if(!o){keep.set(k,g);continue}
+  const better=(inBill.has(g.id)&&!inBill.has(o.id))||(!inBill.has(o.id)&&!o.photo&&g.photo);
+  const w=better?g:o,l=better?o:g;if(!w.photo&&l.photo)w.photo=l.photo;w.name=String(o.name).trim();
+  keep.set(k,w);remap[l.id]=w.id;}
+ if(!Object.keys(remap).length)return false;
+ const R=id=>{while(remap[id])id=remap[id];return id};
+ DIR.guests=[...keep.values()];
+ DIR.groups.forEach(gr=>gr.ids=[...new Set(gr.ids.map(R))]);
+ const seen=new Set();S.people=S.people.filter(p=>{p.id=R(p.id);if(seen.has(p.id))return false;seen.add(p.id);return true});
+ S.items.forEach(i=>{i.who=[...new Set((i.who||[]).map(R))];if(i.cnt){const c={};for(const[k,v]of Object.entries(i.cnt)){const r=R(k);c[r]=(c[r]||0)+v}i.cnt=c}});
+ if(S.notes){const n={};for(const[k,v]of Object.entries(S.notes)){const r=R(k);n[r]=n[r]?n[r]+', '+v:v}S.notes=n}
+ return true}
 function mergeDir(a,b){const g=new Map(),gr=new Map();[...(a?.guests||[]),...(b?.guests||[])].forEach(x=>{if(x&&x.id&&!g.has(x.id))g.set(x.id,x)});[...(a?.groups||[]),...(b?.groups||[])].forEach(x=>{if(x&&x.id&&!gr.has(x.id))gr.set(x.id,x)});return {guests:[...g.values()],groups:[...gr.values()]}}
 function applyServer(data,version,mergeLocal){
  const before=JSON.stringify(DIR);
  if(data&&data.S&&Array.isArray(data.S.people)){S=data.S;normS()}
  const sd=data&&data.D&&Array.isArray(data.D.guests)?data.D:{guests:[],groups:[]};
  DIR=mergeLocal?mergeDir(sd,DIR):sd;if(!Array.isArray(DIR.groups))DIR.groups=[];
+ const deduped=dedupeDir();
  ver=version;lsset(VKEY,String(ver));
- const changed=mergeLocal&&JSON.stringify(DIR)!==JSON.stringify(mergeDir(sd,{guests:[],groups:[]}));
+ const changed=deduped||mergeLocal&&JSON.stringify(DIR)!==JSON.stringify(mergeDir(sd,{guests:[],groups:[]}));
  dirty=false;lsset(DTKEY,null);saveLocal();renderAll();
  if(changed)syncDirty();else setSync('Сохранено в аккаунте');
 }
