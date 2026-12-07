@@ -120,7 +120,8 @@ form.row input{flex:1}form.row button{flex:none}
 .ordbox[open] summary{margin-bottom:10px}.ordbox[open] summary::after{content:"▴"}
 .ord{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:6px}
 .ord span{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ord input{min-height:40px;padding:8px 10px;font-size:16px}
+.ord textarea{grid-column:1/-1;width:100%;box-sizing:border-box;min-height:44px;padding:9px 12px;font:inherit;font-size:16px;line-height:1.35;resize:none;overflow:hidden;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);display:block}.ord textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ord{margin-bottom:12px!important}
 .chk-note{font-size:12px;font-weight:700;color:#b26a00;margin:-4px 0 8px}
 .item.chk{border-color:#e8a33d;background:light-dark(#fff6e6,#3a2c14)}
 .det .note{display:block;font-size:12px;opacity:.85;margin-bottom:3px;overflow-wrap:anywhere}
@@ -158,7 +159,7 @@ form.row input{flex:1}form.row button{flex:none}
 #people .chip.pc{min-height:36px;padding:0 4px 0 4px;gap:7px;font-size:14px}
 #people .chip.pc .av{width:28px;height:28px}
 .phhint{width:100%;font-size:12px;margin-top:2px}
-.ord{grid-template-columns:32px minmax(0,8.5em) minmax(0,1fr)}
+.ord{grid-template-columns:32px minmax(0,1fr);row-gap:6px}
 .ord span{white-space:normal!important;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ord .av{width:30px;height:30px;font-size:11px!important;font-weight:700!important;display:inline-flex!important;line-height:1}
 .who .chip{min-height:36px;font-size:14px;padding:0 12px 0 4px;gap:0}
@@ -437,7 +438,8 @@ function renderOrders(){
  $('ordCount').textContent=S.people.length?`${n} из ${S.people.length}`:'';
  // не перерисовываем, пока человек печатает в одном из полей
  if(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.ord)return;
- $('orders').innerHTML=S.people.length?S.people.map(p=>`<div class="ord"><button type="button" class="avb" data-ph="${esc(p.id)}" aria-label="Фото: ${esc(p.name)}">${av(p)}</button><span title="${esc(p.name)}">${esc(p.name)}</span><input data-ord="${esc(p.id)}" value="${esc(S.notes[p.id]||'')}" placeholder="цезарь, кола" autocomplete="off" enterkeyhint="next" aria-label="Что заказал(а) ${esc(p.name)}"></div>`).join(''):'<p class="hint" style="margin:0">Сначала добавьте, кто за столом</p>';
+ $('orders').innerHTML=S.people.length?S.people.map(p=>`<div class="ord"><button type="button" class="avb" data-ph="${esc(p.id)}" aria-label="Фото: ${esc(p.name)}">${av(p)}</button><span title="${esc(p.name)}">${esc(p.name)}</span><textarea data-ord="${esc(p.id)}" rows="1" placeholder="цезарь, кола, shiraz" autocomplete="off" enterkeyhint="next" aria-label="Что заказал(а) ${esc(p.name)}">${esc(S.notes[p.id]||'')}</textarea></div>`).join(''):'<p class="hint" style="margin:0">Сначала добавьте, кто за столом</p>';
+ requestAnimationFrame(()=>document.querySelectorAll('#orders textarea').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'}));
 }
 function renderItems(){
  $('items').innerHTML=S.items.map(it=>{
@@ -508,11 +510,13 @@ const renderAll=()=>{renderPeople();renderOrders();renderDir();renderItems();ren
 const all=()=>{renderAll();save()};
 const upd=()=>{S.sample=false;renderRes();save()};
 
-$('orders').addEventListener('input',e=>{const id=e.target.dataset.ord;if(!id)return;S.notes[id]=e.target.value;S.sample=false;const n=S.people.filter(p=>(S.notes[p.id]||'').trim()).length;$('ordCount').textContent=`${n} из ${S.people.length}`;renderRes();save()});
+const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
+const growAll=()=>document.querySelectorAll('#orders textarea').forEach(grow);addEventListener('resize',growAll);
+$('orders').addEventListener('input',e=>{const id=e.target.dataset.ord;if(!id)return;grow(e.target);S.notes[id]=e.target.value;S.sample=false;const n=S.people.filter(p=>(S.notes[p.id]||'').trim()).length;$('ordCount').textContent=`${n} из ${S.people.length}`;renderRes();save()});
 $('orders').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset.ord)return;e.preventDefault();const ins=[...document.querySelectorAll('[data-ord]')],i=ins.indexOf(e.target);(ins[i+1]||e.target).focus();if(!ins[i+1])e.target.blur()});
 $('orders').addEventListener('focusout',()=>setTimeout(renderOrders,0));
 try{if(localStorage.getItem('splitbill-ordopen')==='0')$('ordBox').open=false}catch(e){}
-$('ordBox').addEventListener('toggle',()=>{try{localStorage.setItem('splitbill-ordopen',$('ordBox').open?'1':'0')}catch(e){}});
+$('ordBox').addEventListener('toggle',()=>{growAll();try{localStorage.setItem('splitbill-ordopen',$('ordBox').open?'1':'0')}catch(e){}});
 let phTarget=null;
 function cropPhoto(file,S2){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);
  img.onload=()=>{URL.revokeObjectURL(url);const m=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=S2;
