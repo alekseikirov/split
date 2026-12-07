@@ -107,6 +107,17 @@ form.row input{flex:1}form.row button{flex:none}
 .scan:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 .meta{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:8px}
 .link{background:none;min-height:36px;padding:0;color:var(--acc);font-weight:700;font-size:14px;text-decoration:underline}
+.ordbox summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ordbox summary::-webkit-details-marker{display:none}
+.ordbox summary h2{margin:0}
+.ordbox summary::after{content:"▾";color:var(--mute);margin-left:auto}
+.ordbox[open] summary{margin-bottom:10px}.ordbox[open] summary::after{content:"▴"}
+.ord{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:6px}
+.ord span{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ord input{min-height:40px;padding:8px 10px;font-size:16px}
+.chk-note{font-size:12px;font-weight:700;color:#b26a00;margin:-4px 0 8px}
+.item.chk{border-color:#e8a33d;background:light-dark(#fff6e6,#3a2c14)}
+.det .note{display:block;font-size:12px;opacity:.85;margin-bottom:3px;overflow-wrap:anywhere}
 .orig{font-size:12px;color:var(--mute);margin:-6px 0 8px;overflow-wrap:anywhere}
 .sample{font-size:13px;color:var(--mute);margin-top:10px}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
@@ -132,6 +143,12 @@ form.row input{flex:1}form.row button{flex:none}
     <button class="pri" type="submit">Добавить</button>
    </form>
   </section>
+
+  <details class="card ordbox" id="ordBox" open>
+   <summary><h2>Заказ за столом</h2><span class="hint" id="ordCount"></span></summary>
+   <p class="hint" style="margin:0 0 12px">Пока официант принимает заказ, коротко запишите, что взял каждый: «цезарь, кола, steak». Цены не нужны, язык любой, можно диктовать голосом. После фото чека позиции сами разложатся по людям.</p>
+   <div id="orders"></div>
+  </details>
 
   <section class="card">
    <h2>Что заказали</h2>
@@ -211,7 +228,7 @@ function sample(){
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.people))S=sample();
-S.tipIn=S.tipIn||'';
+S.tipIn=S.tipIn||'';S.notes=S.notes||{};
 S.items.forEach(it=>{it.who=it.who||[];it.cnt=it.cnt||{};if(!it.mode)it.mode=(Math.round(num(it.qty))>1&&it.who.length)?'share':'unit'});
 const Q=it=>Math.max(1,Math.round(num(it.qty))||1);
 const isUnit=it=>Q(it)>1&&it.mode!=='share';
@@ -251,6 +268,13 @@ function shortName(p){
  const same=S.people.filter(x=>x.id!==p.id&&String(x.name).trim().split(/\s+/)[0]===first);
  return same.length&&w[1]?`${first} ${w[1][0]}.`:first;
 }
+function renderOrders(){
+ const n=S.people.filter(p=>(S.notes[p.id]||'').trim()).length;
+ $('ordCount').textContent=S.people.length?`${n} из ${S.people.length}`:'';
+ // не перерисовываем, пока человек печатает в одном из полей
+ if(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.ord)return;
+ $('orders').innerHTML=S.people.length?S.people.map(p=>`<label class="ord"><span title="${esc(p.name)}">${esc(p.name)}</span><input data-ord="${esc(p.id)}" value="${esc(S.notes[p.id]||'')}" placeholder="цезарь, кола" autocomplete="off" enterkeyhint="next" aria-label="Что заказал(а) ${esc(p.name)}"></label>`).join(''):'<p class="hint" style="margin:0">Сначала добавьте, кто за столом</p>';
+}
 function renderItems(){
  $('items').innerHTML=S.items.map(it=>{
   const valid=it.who.filter(id=>S.people.some(p=>p.id===id)),unit=isUnit(it),q=Q(it),u=unit?used(it):0;
@@ -259,12 +283,12 @@ function renderItems(){
    :S.people.map(p=>`<button class="chip" data-tog="${esc(p.id)}" aria-pressed="${valid.includes(p.id)}" title="${esc(p.name)}">${esc(shortName(p))}</button>`).join('')+(S.people.length>1?`<button class="chip" data-all aria-pressed="false">все</button>`:'');
   const meta=q>1?`<div class="meta"><span>${unit?`Поштучно: отмечено ${u} из ${q}. Нажимайте на имя столько раз, сколько штук взял человек.`:`Общая позиция: ${q} шт. делятся поровну между отмеченными.`}</span><button class="link" data-mode>${unit?'делить поровну':'поштучно'}</button></div>`:'';
   const bad=unit?u!==q:!valid.length;
-  return `<div class="item${bad?' un':''}" data-id="${esc(it.id)}">
+  return `<div class="item${bad?' un':it.check?' chk':''}" data-id="${esc(it.id)}">
   <div class="r1"><input data-f="name" value="${esc(it.name)}" aria-label="Название">
   <input class="qty" data-f="qty" inputmode="numeric" value="${esc(it.qty)}" aria-label="Количество">
   <input class="pr" data-f="price" inputmode="decimal" value="${esc(it.price)}" aria-label="Цена за штуку, R">
   <button class="del" data-del aria-label="Удалить позицию">×</button></div>
-  ${it.orig?`<div class="orig">в чеке: ${esc(it.orig)}</div>`:''}
+  ${it.orig?`<div class="orig">в чеке: ${esc(it.orig)}</div>`:''}${it.check?'<div class="chk-note">Проверьте, кому отнести</div>':''}
   <div class="chips who">${chips}</div>${meta}</div>`}).join('')||'<p class="hint" style="margin:0">Позиций пока нет</p>';
 }
 function renderSet(){
@@ -280,7 +304,7 @@ function renderRes(){
  $('list').innerHTML=S.people.map(p=>{const o=c.per[p.id];return `<div class="p">
   <button class="box" data-paid="${esc(p.id)}" aria-pressed="${p.paid}" aria-label="${esc(p.name)} отдал(а)">${p.paid?'✓':''}</button>
   <span class="nm">${esc(p.name)}</span><span class="sum">${R(o.pay)}</span>
-  <span class="det${rate?'':' wide'}">${o.lines.length?o.lines.map(l=>`<span class="li"><span>${esc(l.t)}</span><b>${R(l.a)}</b></span>`).join('')+(o.raw-o.sub>0.004?`<span class="li x"><span>чаевые</span><b>${R(o.raw-o.sub)}</b></span>`:'')+(o.pay-o.raw>0.004?`<span class="li x"><span>округление</span><b>+${R(o.pay-o.raw)}</b></span>`:''):'ничего не отмечено'}</span>${rate?`<span class="usd">${D(o.pay/rate)}</span>`:''}
+  <span class="det${rate?'':' wide'}">${(S.notes[p.id]||'').trim()?`<span class="note">заказ: ${esc(S.notes[p.id].trim())}</span>`:''}${o.lines.length?o.lines.map(l=>`<span class="li"><span>${esc(l.t)}</span><b>${R(l.a)}</b></span>`).join('')+(o.raw-o.sub>0.004?`<span class="li x"><span>чаевые</span><b>${R(o.raw-o.sub)}</b></span>`:'')+(o.pay-o.raw>0.004?`<span class="li x"><span>округление</span><b>+${R(o.pay-o.raw)}</b></span>`:''):'ничего не отмечено'}</span>${rate?`<span class="usd">${D(o.pay/rate)}</span>`:''}
   ${p.paid?`<div class="give"><label>отдал R <input class="gv" data-give="${esc(p.id)}" inputmode="decimal" value="${esc(p.given??'')}" aria-label="Сколько отдал ${esc(p.name)}"></label><span class="bal" data-bal="${esc(p.id)}"></span></div>`:''}</div>`}).join('');
  renderSum(c);
 }
@@ -316,11 +340,16 @@ function renderSum(c){
  $('warn').innerHTML=w.map(esc).join('<br><br>');
  $('sampleNote').style.display=S.sample?'':'none';
 }
-const all=()=>{renderPeople();renderItems();renderSet();renderRes();save()};
+const all=()=>{renderPeople();renderOrders();renderItems();renderSet();renderRes();save()};
 const upd=()=>{S.sample=false;renderRes();save()};
 
+$('orders').addEventListener('input',e=>{const id=e.target.dataset.ord;if(!id)return;S.notes[id]=e.target.value;S.sample=false;const n=S.people.filter(p=>(S.notes[p.id]||'').trim()).length;$('ordCount').textContent=`${n} из ${S.people.length}`;renderRes();save()});
+$('orders').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset.ord)return;e.preventDefault();const ins=[...document.querySelectorAll('[data-ord]')],i=ins.indexOf(e.target);(ins[i+1]||e.target).focus();if(!ins[i+1])e.target.blur()});
+$('orders').addEventListener('focusout',()=>setTimeout(renderOrders,0));
+try{if(localStorage.getItem('splitbill-ordopen')==='0')$('ordBox').open=false}catch(e){}
+$('ordBox').addEventListener('toggle',()=>{try{localStorage.setItem('splitbill-ordopen',$('ordBox').open?'1':'0')}catch(e){}});
 $('addP').addEventListener('submit',e=>{e.preventDefault();const n=$('pName').value.trim();if(!n)return;S.people.push({id:uid(),name:n,paid:false});$('pName').value='';S.sample=false;all();$('pName').focus()});
-$('people').addEventListener('click',e=>{const id=e.target.closest('[data-rm]')?.dataset.rm;if(!id)return;S.people=S.people.filter(p=>p.id!==id);S.items.forEach(i=>{i.who=i.who.filter(x=>x!==id);delete i.cnt[id]});S.sample=false;all()});
+$('people').addEventListener('click',e=>{const id=e.target.closest('[data-rm]')?.dataset.rm;if(!id)return;S.people=S.people.filter(p=>p.id!==id);delete S.notes[id];S.items.forEach(i=>{i.who=i.who.filter(x=>x!==id);delete i.cnt[id]});S.sample=false;all()});
 $('addI').addEventListener('submit',e=>{e.preventDefault();const n=$('iName').value.trim(),pr=num($('iPrice').value);if(!n&&!pr)return;S.items.push({id:uid(),name:n,price:pr,qty:1,mode:'unit',cnt:{},who:[]});$('iName').value='';$('iPrice').value='';S.sample=false;all();$('iName').focus()});
 $('items').addEventListener('input',e=>{const f=e.target.dataset.f,it=S.items.find(i=>i.id===e.target.closest('.item').dataset.id);if(!f||!it)return;it[f]=f==='name'?e.target.value:e.target.value.replace(',','.');upd()});
 $('items').addEventListener('click',e=>{
@@ -331,7 +360,7 @@ $('items').addEventListener('click',e=>{
  else{const t=e.target.closest('[data-tog]');if(!t)return;const id=t.dataset.tog;
   if(isUnit(it)){const n=(it.cnt[id]||0)+1;it.cnt[id]=n>Q(it)?0:n}
   else it.who=it.who.includes(id)?it.who.filter(x=>x!==id):[...it.who,id]}
- S.sample=false;all()});
+ if(it)it.check=false;S.sample=false;all()});
 $('items').addEventListener('change',e=>{if(e.target.dataset.f==='qty')all()});
 $('tips').addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(!b)return;S.tip=b.dataset.tip==='in'?'in':+b.dataset.tip;S.sample=false;all();if(S.tip==='in'&&!S.tipIn)$('tipIn').focus()});
 $('rounds').addEventListener('click',e=>{const b=e.target.closest('[data-round]');if(!b)return;S.round=+b.dataset.round;S.sample=false;all()});
@@ -339,8 +368,8 @@ $('rounds').addEventListener('click',e=>{const b=e.target.closest('[data-round]'
 $('list').addEventListener('click',e=>{const id=e.target.closest('[data-paid]')?.dataset.paid;const p=S.people.find(x=>x.id===id);if(!p)return;p.paid=!p.paid;p.given=p.paid?String(calc().per[p.id].pay):'';upd()});
 $('list').addEventListener('input',e=>{const id=e.target.dataset.give;const p=S.people.find(x=>x.id===id);if(!p)return;p.given=e.target.value.replace(',','.');renderSum();save()});
 $('list').addEventListener('focusin',e=>{if(e.target.dataset.give)e.target.select()});
-$('newBill').addEventListener('click',()=>{S.items=[];S.receipt='';S.tipIn='';if(S.tip==='in')S.tip=10;S.place='';S.people.forEach(p=>{p.paid=false;p.given=''});S.sample=false;all()});
-$('newGroup').addEventListener('click',()=>{S={sample:false,place:'',tipIn:'',tip:S.tip==='in'?10:S.tip,rate:S.rate,round:S.round,receipt:'',people:[],items:[]};all();$('pName').focus()});
+$('newBill').addEventListener('click',()=>{S.items=[];S.notes={};S.receipt='';S.tipIn='';if(S.tip==='in')S.tip=10;S.place='';S.people.forEach(p=>{p.paid=false;p.given=''});S.sample=false;all()});
+$('newGroup').addEventListener('click',()=>{S={sample:false,place:'',tipIn:'',tip:S.tip==='in'?10:S.tip,rate:S.rate,round:S.round,receipt:'',people:[],items:[],notes:{}};all();$('pName').focus()});
 $('copy').addEventListener('click',async e=>{
  const c=calc(),rate=num(S.rate);
  const lines=[`${S.place||'Обед'}, ${new Date().toLocaleDateString('ru-RU')}`,''];
@@ -375,16 +404,29 @@ function prepImages(file){return new Promise((res,rej)=>{
   res(out)};
  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('img'))};img.src=url})}
 
-function applyScan(r){
+function applyScan(r,sent=[]){
+ const idOf=i=>sent.find(x=>x.i===i)?.id;
  const its=(Array.isArray(r?.items)?r.items:[]).filter(i=>i&&num(i.price)>0);
  if(!its.length){msg('Не нашёл позиций на фото. Попробуйте снять чек ровнее и при хорошем свете.');return}
  if(S.sample){S.items=[];S.people.forEach(p=>{p.paid=false;p.given=''})}
  S.sample=false;
- its.forEach(i=>S.items.push({id:uid(),name:String(i.name||i.orig||'Позиция').slice(0,80),orig:String(i.orig||'').slice(0,80),price:Math.round(num(i.price)*100)/100,qty:Math.max(1,Math.round(num(i.qty))||1),mode:'unit',cnt:{},who:[]}));
+ let placed=0,toCheck=0;
+ its.forEach(i=>{
+  const q=Math.max(1,Math.round(num(i.qty))||1);
+  const it={id:uid(),name:String(i.name||i.orig||'Позиция').slice(0,80),orig:String(i.orig||'').slice(0,80),price:Math.round(num(i.price)*100)/100,qty:q,mode:'unit',cnt:{},who:[]};
+  const pairs=(Array.isArray(i.who)?i.who:[]).map(w=>Array.isArray(w)?[idOf(+w[0]),Math.max(1,Math.round(+w[1])||1)]:[idOf(+w),1]).filter(w=>w[0]);
+  if(pairs.length){
+   if(i.share||q===1){it.mode='share';it.who=[...new Set(pairs.map(w=>w[0]))]}
+   else pairs.forEach(([id,n])=>it.cnt[id]=(it.cnt[id]||0)+n);
+   placed++;
+  }
+  if(sent.length&&(i.check||!pairs.length)){it.check=true;toCheck++}
+  S.items.push(it);
+ });
  if(num(r.total))S.receipt=String(num(r.total));
- const notes=[`Добавлено позиций: ${its.length}. Проверьте цены и отметьте, кто что ел.`];
+ const notes=[sent.length?`Добавлено позиций: ${its.length}, по людям разложено ${placed}.${toCheck?` Проверьте ${toCheck}, помеченные жёлтым.`:''}`:`Добавлено позиций: ${its.length}. Проверьте цены и отметьте, кто что ел.`];
  if(num(r.service)>0){S.tip='in';S.tipIn=String(num(r.service));notes.push(`В чеке уже есть чаевые ${R(num(r.service))}: включил режим «уже в чеке», сверху ничего не добавится.`)}
- if(its.some(i=>num(i.qty)>1))notes.push('Если одинаковую позицию брали разные люди, нажимайте на имя столько раз, сколько штук взял каждый.');
+if(!sent.length&&its.some(i=>num(i.qty)>1))notes.push('Если одинаковую позицию брали разные люди, нажимайте на имя столько раз, сколько штук взял каждый.');
  if(r.unreadable)notes.push('Часть строк читается плохо: сверьте с бумажным чеком.');
  all();msg(notes.join(' '));
 }
@@ -396,10 +438,11 @@ $('scanFile').addEventListener('change',async e=>{
  try{
   const images=await prepImages(f);
   msg(images.length>1?`Длинный чек: читаю ${images.length} части вместе, это займёт 20–60 секунд…`:'Читаю чек, это займёт 10–30 секунд…');
-  const res=await fetch(WORKER_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({images})});
+  const sent=S.people.map((p,i)=>({i,id:p.id,name:p.name,order:String(S.notes[p.id]||'').trim().slice(0,300)})).filter(x=>x.order);
+  const res=await fetch(WORKER_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({images,people:sent.map(({i,name,order})=>({i,name,order}))})});
    const r=await res.json().catch(()=>null);
   if(!res.ok||!r||r.error){msg('Не получилось распознать чек'+(r&&r.error?` (${r.error})`:'')+'. Попробуйте ещё раз или добавьте позиции вручную.');return}
-  applyScan(r);
+  applyScan(r,sent);
  }catch(err){msg('Не удалось связаться с сервером сканирования. Проверьте интернет и попробуйте ещё раз.')}
  finally{btn.classList.remove('busy')}
 });
