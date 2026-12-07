@@ -86,7 +86,7 @@ form.row input{flex:1}form.row button{flex:none}
 .p .det{grid-column:2;color:var(--mute);font-size:13px;line-height:1.4}
 .p .det.wide{grid-column:2/4}
 .p .li{display:flex;justify-content:space-between;gap:10px;padding-left:12px;position:relative}
-.p .li b{font:500 13px/1.4 'JetBrains Mono',monospace;white-space:nowrap}
+.p .li b{font:500 13px/1.4 'JetBrains Mono',monospace;white-space:nowrap;flex:none}
 .p .li.x{font-style:normal;opacity:.8}.p .li.x::before{display:none}
 .p .li::before{content:"";position:absolute;left:0;top:.62em;width:4px;height:4px;border-radius:50%;background:currentColor}
 .p .sum{font:700 17px/1.2 'JetBrains Mono',monospace;text-align:right;white-space:nowrap}
@@ -100,7 +100,7 @@ form.row input{flex:1}form.row button{flex:none}
 .bal.plus{color:var(--ok)}.bal.minus{color:var(--acc)}
 .box::after{content:"";position:absolute;inset:-10px}
 .box[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
-.tot{display:flex;justify-content:space-between;gap:10px;padding-top:12px;font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.tot{display:flex;justify-content:space-between;gap:10px;padding-top:12px;font-family:'JetBrains Mono',monospace;white-space:nowrap}.tot span:last-child{flex:none}
 .tot.big{font-size:22px;font-weight:700}.tot.big2{font-size:18px;font-weight:700}#depBox{border-top:2px dashed var(--line);margin-top:12px}#depBox .tot span:first-child{white-space:normal}
 .bar{height:10px;border-radius:9px;background:var(--chip);overflow:hidden;margin:14px 0 4px}
 .bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
@@ -156,11 +156,11 @@ form.row input{flex:1}form.row button{flex:none}
 .debts h3{font-size:15px;margin:10px 0 4px}
 .drow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}.drow:first-of-type{border-top:0}
 .drow .dn{flex:1;font-weight:600;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
-.drow .da{font:700 15px/1.2 'JetBrains Mono',monospace;white-space:nowrap}.drow .da.minus{color:var(--ok)}
+.drow .da{font:700 15px/1.2 'JetBrains Mono',monospace;white-space:nowrap;flex:none}.drow .da.minus{color:var(--ok)}
 .drow button{min-height:34px;padding:0 10px;font-size:13px}
 .hb{border-top:1px dashed var(--line);padding:12px 0;display:grid;gap:4px}
 .hb-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.hb-top b{overflow-wrap:anywhere}
-.hb-top span{font:700 15px/1.2 'JetBrains Mono',monospace;white-space:nowrap}
+.hb-top span{font:700 15px/1.2 'JetBrains Mono',monospace;white-space:nowrap;flex:none}
 .hb.cur{background:var(--acc2);margin:0 -12px;padding:12px;border-radius:12px;border-top:0}
 .hb .row button{min-height:36px;padding:0 14px;font-size:14px}.hb .danger{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
 #dirBox{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
@@ -853,8 +853,9 @@ function applyScan(r,sent=[]){
  S.sample=false;
  let placed=0,toCheck=0;
  its.forEach(i=>{
-  const q=Math.max(1,Math.round(num(i.qty))||1);
-  const it={id:uid(),name:String(i.name||i.orig||'Позиция').slice(0,80),orig:String(i.orig||'').slice(0,80),price:Math.round(num(i.price)*100)/100,qty:q,mode:'unit',cnt:{},who:[]};
+  const rq=num(i.qty),frac=rq>0&&Math.abs(rq-Math.round(rq))>0.001; // дробное количество (вес, 0.62 кг) — одна позиция на всю сумму
+  const q=frac?1:Math.max(1,Math.round(rq)||1);
+  const it={id:uid(),name:String(i.name||i.orig||'Позиция').slice(0,80),orig:String(i.orig||'').slice(0,80),price:Math.round(num(i.price)*(frac?rq:1)*100)/100,qty:q,mode:'unit',cnt:{},who:[]};
   const pairs=(Array.isArray(i.who)?i.who:[]).map(w=>Array.isArray(w)?[idOf(+w[0]),Math.max(1,Math.round(+w[1])||1)]:[idOf(+w),1]).filter(w=>w[0]);
   if(pairs.length){
    if(i.share||q===1){it.mode='share';it.who=[...new Set(pairs.map(w=>w[0]))]}
