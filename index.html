@@ -75,7 +75,7 @@ form.row input{flex:1}form.row button{flex:none}
 .who .chip{min-height:28px;font-size:13px;padding:0 8px}
 .set{display:grid;gap:14px}
 .set label{font-weight:500;display:block;margin-bottom:6px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}#sumRow:has(#tipInBox[hidden]){grid-template-columns:minmax(0,1fr)}
 .res{background:var(--paper);border-radius:16px;padding:22px 20px 26px;position:relative;
  -webkit-mask:radial-gradient(circle 7px at 50% 100%,#0000 98%,#000) 0 0/18px 100% repeat-x;mask:radial-gradient(circle 7px at 50% 100%,#0000 98%,#000) 0 0/18px 100% repeat-x;box-shadow:0 10px 30px -18px #0006}
 .rhead{text-align:center;border-bottom:2px dashed var(--line);padding-bottom:12px;margin-bottom:8px}
@@ -284,22 +284,20 @@ form.row input{flex:1}form.row button{flex:none}
   </section>
 
   <section class="card set">
-   <h2 style="margin:0">Чаевые и курс</h2>
+   <h2 style="margin:0">Чаевые и итог</h2>
    <div>
     <label>Чаевые</label>
     <div class="chips" id="tips"></div>
-    <div id="tipInBox" hidden style="margin-top:10px">
-     <label for="tipIn">Сколько чаевых или сервисного сбора в чеке, R</label>
-     <input id="tipIn" class="pr" inputmode="decimal" placeholder="например 154">
-     <p class="hint">Эта сумма делится пропорционально тому, кто на сколько заказал.</p>
-    </div>
-   </div>
-   <div class="two">
-    <div><label for="receipt">Итог по чеку, R</label><input id="receipt" class="pr" inputmode="decimal" placeholder="для сверки"></div>
-    <div><label for="rate">Курс, R за $1</label><input id="rate" class="pr" inputmode="decimal" placeholder="например 18"></div>
    </div>
    <div>
-    <label>Округлять долю вверх до</label>
+    <div class="two" id="sumRow">
+     <div id="tipInBox" hidden><label for="tipIn">Сколько чаевых в чеке, R</label><input id="tipIn" class="pr" inputmode="decimal" placeholder="например 154"></div>
+     <div><label for="receipt">Итог по чеку, R</label><input id="receipt" class="pr" inputmode="decimal" placeholder="для сверки"></div>
+    </div>
+    <p class="hint" id="tipInHint" hidden>Чаевые из чека делятся пропорционально тому, кто на сколько заказал.</p>
+   </div>
+   <div>
+    <label>Округлять вверх до</label>
     <div class="chips" id="rounds"></div>
    </div>
    <div><label for="place">Где ели</label><input id="place" placeholder="Название ресторана" autocomplete="off"></div>
@@ -351,7 +349,7 @@ let DIR;try{DIR=JSON.parse(localStorage.getItem(DKEY))}catch(e){}
 if(!DIR||!Array.isArray(DIR.guests))DIR={guests:[],groups:[]};
 if(!Array.isArray(DIR.groups))DIR.groups=[];
 function normS(){
-S.tipIn=S.tipIn||'';S.notes=S.notes||{};
+S.tipIn=S.tipIn||'';S.rate='';S.notes=S.notes||{};
 S.items.forEach(it=>{it.who=it.who||[];it.cnt=it.cnt||{};if(!it.mode)it.mode=(Math.round(num(it.qty))>1&&it.who.length)?'share':'unit'});
 }
 normS();
@@ -458,10 +456,10 @@ function renderItems(){
   <div class="chips who">${chips}</div>${meta}</div>`}).join('')||'<p class="hint" style="margin:0">Позиций пока нет</p>';
 }
 function renderSet(){
- $('tips').innerHTML=TIPS.map(v=>`<button class="chip" data-tip="${v}" aria-pressed="${S.tip===v}">${v}%</button>`).join('')+`<button class="chip" data-tip="in" aria-pressed="${S.tip==='in'}">уже в чеке</button>`;
- $('tipInBox').hidden=S.tip!=='in';$('tipIn').value=S.tipIn;
+ $('tips').innerHTML=TIPS.map(v=>`<button class="chip" data-tip="${v}" aria-pressed="${S.tip===v}">${v}%</button>`).join('')+`<button class="chip" data-tip="in" id="tipInBtn" aria-pressed="${S.tip==='in'}">уже в чеке</button>`;tipLabel();
+ $('tipInBox').hidden=$('tipInHint').hidden=S.tip!=='in';$('tipIn').value=S.tipIn;
  $('rounds').innerHTML=ROUNDS.map(v=>`<button class="chip" data-round="${v}" aria-pressed="${S.round===v}">${v===1?'до целого':v?'R '+v:'без округления'}</button>`).join('');
- $('receipt').value=S.receipt;$('rate').value=S.rate;$('place').value=S.place;
+ $('receipt').value=S.receipt;$('place').value=S.place;
 }
 function renderRes(){
  const c=calc(),rate=num(S.rate);
@@ -508,7 +506,11 @@ function renderSum(c){
 }
 const renderAll=()=>{renderPeople();renderOrders();renderDir();renderItems();renderSet();renderRes()};
 const all=()=>{renderAll();save()};
-const upd=()=>{S.sample=false;renderRes();save()};
+// «уже в чеке (12%)»: процент считаем из суммы чаевых и суммы позиций
+function tipLabel(){const b=$('tipInBtn');if(!b)return;const t=num(S.tipIn),base=calc().itemsSum;
+ let pc='';if(S.tip==='in'&&t>0&&base>0){const v=t/base*100;pc=` (${v<10&&Math.abs(v-Math.round(v))>0.05?v.toFixed(1).replace('.',','):Math.round(v)}%)`}
+ b.textContent='уже в чеке'+pc}
+const upd=()=>{S.sample=false;tipLabel();renderRes();save()};
 
 const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
 const growAll=()=>document.querySelectorAll('#orders textarea').forEach(grow);addEventListener('resize',growAll);
@@ -570,7 +572,7 @@ $('items').addEventListener('click',e=>{
 $('items').addEventListener('change',e=>{if(e.target.dataset.f==='qty')all()});
 $('tips').addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(!b)return;S.tip=b.dataset.tip==='in'?'in':+b.dataset.tip;S.sample=false;all();if(S.tip==='in'&&!S.tipIn)$('tipIn').focus()});
 $('rounds').addEventListener('click',e=>{const b=e.target.closest('[data-round]');if(!b)return;S.round=+b.dataset.round;S.sample=false;all()});
-['receipt','rate','place','tipIn'].forEach(k=>$(k).addEventListener('input',e=>{S[k]=e.target.value;upd()}));
+['receipt','place','tipIn'].forEach(k=>$(k).addEventListener('input',e=>{S[k]=e.target.value;if(k==='tipIn')tipLabel();upd()}));
 $('list').addEventListener('click',e=>{const id=e.target.closest('[data-paid]')?.dataset.paid;const p=S.people.find(x=>x.id===id);if(!p)return;p.paid=!p.paid;p.given=p.paid?String(calc().per[p.id].pay):'';upd()});
 $('list').addEventListener('input',e=>{const id=e.target.dataset.give;const p=S.people.find(x=>x.id===id);if(!p)return;p.given=e.target.value.replace(',','.');renderSum();save()});
 $('list').addEventListener('focusin',e=>{if(e.target.dataset.give)e.target.select()});
@@ -623,10 +625,11 @@ function applyScan(r,sent=[]){
   const pairs=(Array.isArray(i.who)?i.who:[]).map(w=>Array.isArray(w)?[idOf(+w[0]),Math.max(1,Math.round(+w[1])||1)]:[idOf(+w),1]).filter(w=>w[0]);
   if(pairs.length){
    if(i.share||q===1){it.mode='share';it.who=[...new Set(pairs.map(w=>w[0]))]}
-   else pairs.forEach(([id,n])=>it.cnt[id]=(it.cnt[id]||0)+n);
+   else{let left=q;pairs.forEach(([id,n])=>{const k=Math.min(n,left);if(k>0){it.cnt[id]=(it.cnt[id]||0)+k;left-=k}})}
    placed++;
   }
-  if(sent.length&&(i.check||!pairs.length)){it.check=true;toCheck++}
+  const short=it.mode==='unit'&&pairs.length&&Object.values(it.cnt).reduce((a,b)=>a+b,0)!==q;
+  if(sent.length&&(i.check||!pairs.length||short)){it.check=true;toCheck++}
   S.items.push(it);
  });
  if(num(r.total))S.receipt=String(num(r.total));
