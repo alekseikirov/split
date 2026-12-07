@@ -26,6 +26,9 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+body.locked .top,body.locked .acct,body.locked main>.res,body.locked main>div>*:not(#loginCard),body.locked [data-close="loginCard"]{display:none!important}
+body.locked #loginCard{display:block!important}
+body.locked main{grid-template-columns:minmax(0,520px);justify-content:center}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 button,label,.chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
@@ -149,8 +152,10 @@ form.row input{flex:1}form.row button{flex:none}
 .ord{grid-template-columns:32px minmax(0,8.5em) minmax(0,1fr)}
 .ord span{white-space:normal!important;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ord .av{width:30px;height:30px;font-size:11px!important;font-weight:700!important;display:inline-flex!important;line-height:1}
-.who .chip{padding:0 10px 0 3px;gap:0}
-.who .chip .av.sm{margin-right:5px}
+.who .chip{min-height:36px;font-size:14px;padding:0 12px 0 4px;gap:0}
+.who .chip .av.sm{width:28px;height:28px;font-size:11px;margin-right:7px}
+.who.chips{gap:6px}
+.who .chip[data-all]{padding:0 14px}
 .orig{font-size:12px;color:var(--mute);margin:-6px 0 8px;overflow-wrap:anywhere}
 .sample{font-size:13px;color:var(--mute);margin-top:10px}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
@@ -176,7 +181,7 @@ form.row input{flex:1}form.row button{flex:none}
     <div><label for="lgPass">Пароль</label><input id="lgPass" type="password" autocomplete="current-password"></div>
     <button class="pri" type="submit">Войти</button>
     <p class="err" id="lgErr"></p>
-    <p class="hint" style="margin:0">В аккаунте сохраняются гости, группы и счета, и работает сканирование чеков. Логин и пароль выдаёт Алекс: <a href="https://t.me/alex_capetown">@alex_capetown</a> в Telegram.</p>
+    <p class="hint" style="margin:0">Приложение работает по приглашению. Логин и пароль выдаёт Алекс: <a href="https://t.me/alex_capetown">@alex_capetown</a> в Telegram.</p>
    </form>
   </section>
 
@@ -625,6 +630,7 @@ async function api(path,opt={}){
 function openCard(id){['loginCard','pwCard','adminCard'].forEach(c=>$(c).hidden=c!==id);if(id){$(id).scrollIntoView({behavior:'smooth',block:'start'});const f=$(id).querySelector('input');if(f)setTimeout(()=>f.focus(),300)}}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).hidden=true));
 function renderAcct(){
+ document.body.classList.toggle('locked',!token);
  $('acct').innerHTML=ME
   ?`<span><b>${esc(ME.login)}</b>${ME.admin?' · админ':''}</span><span class="st" id="syncSt">${esc(syncText)}</span><span style="flex:1"></span>${ME.admin?'<button type="button" data-a="users">Пользователи</button>':''}<button type="button" data-a="pw">Пароль</button><button type="button" data-a="out">Выйти</button>`
   :`<button type="button" data-a="in">Войти</button><span class="st">чтобы сохранять гостей и сканировать чеки</span>`;
